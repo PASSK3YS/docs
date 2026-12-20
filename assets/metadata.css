@@ -115,3 +115,71 @@
   accent-color: var(--link);
   margin: 0;
 }
+
+#cleaner.viewer [hidden] {
+  display: none !important;
+}
+#cleaner.viewer li {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(12px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+#cleaner.viewer canvas {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--band);
+}
+#cleaner.viewer .result {
+  background: var(--band);
+  padding: 14px;
+  border-radius: 10px;
+  border-left: 3px solid var(--link);
+}
+#cleaner.viewer :is(.inspection, .result, .warning) {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+#cleaner.viewer .inspection details {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+#cleaner.viewer .inspection summary {
+  margin: 0;
+}
+#cleaner.viewer .comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95em;
+}
+#cleaner.viewer .comparison:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#cleaner.viewer .comparison > div:first-child {
+  font-weight: 600;
+}
+#cleaner.viewer :is(.remove, #clean-all) {
+  background: var(--link);
+  color: var(--paper);
+}
+@media (max-width: 540px) {
+  #cleaner.viewer .comparison:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #cleaner.viewer .comparison > div:first-child {
+    grid-column: 1/-1;
+  }
+  #cleaner.viewer .comparison > div:only-of-type {
+    grid-column: 1/-1;
+  }
+  #cleaner.viewer .comparison > div:nth-child(2):last-child {
+    grid-column: 1/-1;
+  }
+}

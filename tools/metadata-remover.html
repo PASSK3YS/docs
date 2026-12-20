@@ -1,9 +1,10 @@
 <link rel="stylesheet" href="/assets/metadata.css" />
-<section id="cleaner" aria-label="Image metadata remover">
-  <p>
-    Remove embedded details like GPS coordinates, camera settings, dates and
-    author names.
-  </p>
+<section
+  id="cleaner"
+  class="viewer"
+  aria-label="Image metadata viewer and remover"
+>
+  <p>Inspect and remove hidden metadata from your images.</p>
   <p class="local">
     <strong>Everything runs locally on your device.</strong> Your images are
     never uploaded.
@@ -38,9 +39,22 @@
   >
   <div class="summary">
     <strong id="progress" role="status"></strong>
-    <button id="clear-images" hidden>Clear all</button>
+    <button id="clean-all" hidden>Remove metadata from all</button
+    ><button id="clear-images" hidden>Clear all</button>
   </div>
   <ul id="copies"></ul>
+  <details>
+    <summary>What does the scan cover?</summary>
+    <p>
+      Look for location, camera, date and ownership details in EXIF, IPTC, XMP,
+      PNG text and JPEG comments. Some fields and proprietary formats may go
+      undetected. Long values are shortened.
+    </p>
+    <p>
+      Values stay hidden until you reveal them. The tool checks each new copy
+      again before download.
+    </p>
+  </details>
   <details>
     <summary>What changes in the copy?</summary>
     <p>
@@ -61,4 +75,5 @@
   </details>
 </section>
 <script defer src="/assets/image-type.js"></script>
+<script defer src="/assets/exif-reader.js"></script>
 <script defer src="/assets/metadata.js"></script>

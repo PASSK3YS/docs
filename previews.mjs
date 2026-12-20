@@ -24,10 +24,9 @@ const summaries = {
     "Build Proton Mail filters, test sample messages and copy the generated Sieve script.",
   "tools/qr-code-inspector":
     "See what a QR code contains without opening its links.",
-  "tools/image-redactor":
-    "Cover, blur or pixelate parts of an image.",
+  "tools/image-redactor": "Cover, blur or pixelate parts of an image.",
   "tools/metadata-remover":
-    "Remove embedded location, camera and author data from JPEG, PNG and WebP images locally in your browser.",
+    "Inspect and remove hidden metadata from your images.",
   "tools/username-generator":
     "Generate 12 random username ideas at a time with optional keywords, numbers and symbols. Everything runs in your browser.",
   "tools/snowflake":

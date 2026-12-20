@@ -20,6 +20,14 @@ const back = (url, label) =>
 const links = new Set();
 rmSync("dist", { recursive: true, force: true });
 cpSync("assets", "dist/assets", { recursive: true });
+cpSync(
+  "node_modules/exifreader/dist/exif-reader.js",
+  "dist/assets/exif-reader.js",
+);
+cpSync(
+  "node_modules/exifreader/LICENSE",
+  "dist/assets/exif-reader-LICENSE.txt",
+);
 cpSync("node_modules/fflate/umd/index.js", "dist/assets/fflate.js");
 cpSync("node_modules/fflate/LICENSE", "dist/assets/fflate-LICENSE.txt");
 // Serve the reader and its WebAssembly binary from the same site.
@@ -214,7 +222,7 @@ for (const [path, title] of Object.entries({
   "tools/proton-mail-sieve-builder": "Proton Mail Sieve Builder",
   "tools/qr-code-inspector": "QR Code Inspector",
   "tools/image-redactor": "Image Redactor",
-  "tools/metadata-remover": "Metadata Remover",
+  "tools/metadata-remover": "Metadata Viewer & Remover",
   "tools/username-generator": "Username Generator",
   "tools/standard-notes-themes": "Standard Notes Themes",
   "tools/standard-notes-theme-builder": "Standard Notes Theme Builder",
