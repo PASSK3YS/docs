@@ -20,6 +20,7 @@ const back = (url, label) =>
 const links = new Set();
 rmSync("dist", { recursive: true, force: true });
 cpSync("assets", "dist/assets", { recursive: true });
+cpSync("favicon.ico", "dist/favicon.ico");
 mkdirSync("dist/assets/share", { recursive: true });
 
 function page(path, title, content, metadata) {
