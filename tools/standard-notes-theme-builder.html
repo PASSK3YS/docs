@@ -3,69 +3,85 @@
 </style>
 <link rel="stylesheet" href="/assets/builder.css">
 <div id="studio">
-  <p>Start with a <a href="/tools/standard-notes-themes/">gallery palette</a> or open a saved project. Your work stays in this tab. Save a project before you leave to edit it again.</p>
   <div class="workbar">
-    <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
-    <label>Starting palette<select id="preset"></select></label>
-    <div class="actions">
-      <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
-      <button id="load-project">Open project</button>
-      <input type="file" id="project-file" accept=".json,application/json" hidden>
-      <button id="save-project">Save project</button>
-    </div>
+    <label class="base"><span>Starting palette</span><select id="preset" aria-label="Starting palette"></select></label>
+    <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg></button>
+    <button id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg></button>
+    <button id="export" class="primary">Export</button>
   </div>
-  <div role="status" id="studio-message"></div>
   <div class="workspace">
+    <div class="stage">
+      <div class="stage-bar">
+        <h2>Live preview</h2>
+        <button id="compare" aria-pressed="false">Show original</button>
+        <button id="compact" aria-pressed="false">Phone view</button>
+        <button id="expand-preview" aria-expanded="false" aria-controls="snKC">Expand</button>
+      </div>
+      <div id="mini" aria-label="Choose a preview colour">
+        <div class="mini-nav">
+          <button data-pick="side" aria-label="Edit sidebar colour">Notes</button>
+          <button data-pick="sel" aria-label="Edit selected row colour">★ Pinned</button>
+          <button data-pick="muted" aria-label="Edit subtle text colour">Archive</button>
+        </div>
+        <div class="mini-note">
+          <button data-pick="fg" aria-label="Edit heading colour">Weekend in Cork</button>
+          <button data-pick="tone" aria-label="Edit accent colour"># Travel</button>
+          <button data-pick="body" aria-label="Edit body text colour">Take the early train and walk along the river.</button>
+        </div>
+      </div>
+      <div id="snKC">{{preview-html}}</div>
+      <div id="samples" aria-label="Edit status colours">
+        <button data-sample="tone">Info</button><button data-sample="success">Success</button>
+        <button data-sample="warning">Warning</button><button data-sample="danger">Danger</button>
+      </div>
+      <p id="compare-note" hidden>Original palette shown. Exports use your custom settings.</p>
+      <p class="mini-hint">Tap the preview to edit a colour.</p>
+    </div>
     <div class="settings">
-      <details open>
-        <summary>Palette</summary>
-        <div id="palette" class="swatches"></div>
+      <div class="switcher" role="group" aria-label="Theme settings">
+        <button data-panel="colours" aria-pressed="true">Colours</button>
+        <button data-panel="type" aria-pressed="false">Type</button>
+        <button data-panel="access" aria-pressed="false">Contrast</button>
+        <button data-panel="project" aria-pressed="false">Files</button>
+      </div>
+      <div role="status" id="studio-message"></div>
+      <section id="colours">
+        <div id="active-colour"></div>
+        <label class="shade">Lightness <output id="shade-value" for="shade"></output>
+          <input type="range" id="shade" min="0" max="100"></label>
+        <div class="swatches" id="palette" role="group" aria-label="Colour to edit"></div>
         <div class="actions">
           <button id="reset-palette">Reset colours</button>
           <button id="generate">Build from accent</button>
         </div>
-        <p>Build from accent creates a matching palette using your accent and current light or dark background.</p>
-      </details>
-      <details>
-        <summary>Selection &amp; status colours</summary>
-        <div class="swatches" id="extra"></div>
-      </details>
-      <details>
-        <summary>Typography &amp; shape</summary>
+        <p>Build from accent creates a matching palette using the accent and current light or dark background.</p>
+      </section>
+      <section id="type" hidden>
         <label>Editor font<select id="font"></select></label>
         <label>Text size <output for="size"></output><input type="range" id="size" min="12" max="24"></label>
         <label>Line height <output for="leading"></output><input type="range" id="leading" min="1.2" max="2.2" step="0.05"></label>
         <label>Corner radius <output for="radius"></output><input type="range" id="radius" min="0" max="18"></label>
-      </details>
-      <details open>
-        <summary>Text contrast</summary>
+        <button id="reset-type">Reset typography &amp; shape</button>
+      </section>
+      <section id="access" hidden>
+        <h2 id="score"></h2>
         <div id="audit"></div>
-        <p>Checks normal text against a 4.5:1 contrast target. Fix adjusts the foreground towards black or white.</p>
-      </details>
-    </div>
-    <div class="stage">
-      <div class="stage-bar">
-        <h2>Live preview</h2>
-        <div class="actions">
-          <button id="compare" aria-pressed="false">Show original</button>
-          <button id="compact" aria-pressed="false">Phone view</button>
-        </div>
-      </div>
-      <div id="snKC">{{preview-html}}</div>
-      <div id="samples" aria-label="Status colours">
-        <span data-sample="tone">Info</span><span data-sample="success">Success</span>
-        <span data-sample="warning">Warning</span><span data-sample="danger">Danger</span>
-      </div>
-      <div class="theme-export">
-        <p id="compare-note" hidden>Showing the original palette. Exports still use your custom settings.</p>
-        <div class="actions">
-          <button type="button" class="download">Download CSS</button>
-          <button type="button" id="copy-css">Copy CSS</button>
-          <span role="status" id="export-status"></span>
-        </div>
+        <p>Target for normal text is 4.5:1. Fix adjusts a text colour towards black or white. Shared colours affect multiple checks.</p>
+      </section>
+      <section id="project" class="theme-export" hidden>
+        <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
+        <div class="actions"><button class="download primary">Download CSS</button><button id="copy-css">Copy CSS</button></div>
+        <div role="status" id="export-status"></div>
         <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
-        <p>Save project downloads editable settings as JSON. Download CSS exports your customised stylesheet for a <a href="/docs/standard-notes-theme-template/">Standard Notes theme project</a>. Gallery effects and sample notes are excluded. Typography support varies by editor.</p>
-      </div>
+        <p>Use the CSS in a <a href="/docs/standard-notes-theme-template/">Standard Notes theme project</a>. Typography support varies by editor.</p>
+        <h2>Editable project</h2>
+        <p>Save a JSON file to reopen your design on any device. Sample notes stay out of your files.</p>
+        <div class="actions">
+          <button id="save-project">Save project</button><button id="load-project">Open project</button>
+          <input type="file" id="project-file" accept=".json,application/json" hidden>
+        </div>
+        <p id="draft-info">Save before closing this tab.</p>
+      </section>
     </div>
   </div>
 </div>

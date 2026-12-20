@@ -25,6 +25,52 @@ function initBuilder(themes, app) {
   const defaults = { font: "System", size: 14, leading: 1.65, radius: 5 };
   const units = { size: "px", leading: "", radius: "px" };
   const controls = {};
+  let selected = "bg";
+  const panels = document.querySelectorAll("#studio [data-panel]");
+  const stage = document.querySelector("#studio .stage");
+  const settings = document.querySelector("#studio .settings");
+  function expandPreview(expand) {
+    stage.classList.toggle("expanded", expand);
+    el("expand-preview").setAttribute("aria-expanded", String(expand));
+    el("expand-preview").textContent = expand ? "Collapse" : "Expand";
+  }
+  el("expand-preview").onclick = () => {
+    expandPreview(!stage.classList.contains("expanded"));
+    stage.scrollIntoView({ block: "start" });
+  };
+  function revealSettings() {
+    const mobile = el("expand-preview").getBoundingClientRect().width > 0;
+    const top = mobile ? stage.offsetHeight : 0;
+    const rect = settings.getBoundingClientRect();
+    if (rect.top < top || rect.top + 210 > window.innerHeight) {
+      if (mobile && window.innerHeight > 590)
+        stage.parentElement.scrollIntoView({ block: "start" });
+      else settings.scrollIntoView({ block: "start" });
+    }
+  }
+  function panel(name) {
+    expandPreview(false);
+    for (const tab of panels) {
+      const active = name === tab.dataset.panel;
+      tab.setAttribute("aria-pressed", String(active));
+      el(tab.dataset.panel).hidden = !active;
+    }
+  }
+  for (const tab of panels) {
+    tab.setAttribute("aria-controls", tab.dataset.panel);
+    tab.onclick = () => {
+      panel(tab.dataset.panel);
+      revealSettings();
+    };
+  }
+  el("export").onclick = () => {
+    panel("project");
+    revealSettings();
+    document
+      .querySelector('[data-panel="project"]')
+      .focus({ preventScroll: true });
+  };
+  el("reset-type").onclick = () => change(defaults);
   const undo = [],
     redo = [];
   const channels = (hex) =>
@@ -231,6 +277,35 @@ function initBuilder(themes, app) {
       muted: mix(text, tone, 0.49),
     });
   };
+  function selectColour(key) {
+    selected = key;
+    panel("colours");
+    compare = false;
+    render();
+    revealSettings();
+  }
+  for (const target of document.querySelectorAll(
+    "#studio [data-pick], #samples button",
+  )) {
+    target.onclick = () =>
+      selectColour(target.dataset.pick || target.dataset.sample);
+  }
+  // Scale the RGB channels towards black or white from the gesture's
+  // starting colour so dragging through either endpoint preserves its hue.
+  const lightness = (rgb) => (Math.max(...rgb) + Math.min(...rgb)) / 510;
+  let shadeBase;
+  el("shade").oninput = () => {
+    if (lastKey !== "shade") shadeBase = state[selected];
+    const start = lightness(channels(shadeBase)),
+      end = el("shade").valueAsNumber / 100;
+    const value =
+      end === start
+        ? shadeBase
+        : end < start
+          ? mix(shadeBase, "#000000", 1 - end / start)
+          : mix(shadeBase, "#ffffff", (end - start) / (1 - start));
+    change({ [selected]: value }, "shade");
+  };
   for (const [key, label] of Object.entries(fields)) {
     const row = document.createElement("div"),
       paint = document.createElement("span");
@@ -256,14 +331,14 @@ function initBuilder(themes, app) {
       }
       change({ [key]: "#" + hex.value.replace("#", "").toLowerCase() }, key);
     };
-    controls[key] = { picker, hex };
+    const chip = document.createElement("button");
+    chip.textContent = label;
+    chip.onclick = () => selectColour(key);
+    el("palette").append(chip);
+    controls[key] = { picker, hex, row, chip };
     paint.append(picker, hex);
     row.append(label, paint);
-    el(
-      ["sel", "muted", "success", "warning", "danger"].includes(key)
-        ? "extra"
-        : "palette",
-    ).append(row);
+    el("active-colour").append(row);
   }
   for (const name of Object.keys(fonts)) el("font").add(new Option(name, name));
   el("font").onchange = (e) => change({ font: e.target.value });
@@ -325,10 +400,11 @@ function initBuilder(themes, app) {
         borderRadius: s.radius + "px",
       });
     }
+    el("mini").style.cssText = app.style.cssText;
     el("compare").setAttribute("aria-pressed", String(compare));
     el("compare").textContent = compare ? "Show custom" : "Show original";
     document.querySelector(".stage-bar h2").textContent = compare
-      ? state.preset + " · Original"
+      ? "Original"
       : "Live preview";
   }
   el("compare").onclick = () => {
@@ -341,11 +417,21 @@ function initBuilder(themes, app) {
     el("compact").textContent = phone ? "Full width" : "Phone view";
   };
   function render() {
-    for (const [key, { picker, hex }] of Object.entries(controls)) {
+    for (const [key, { picker, hex, row, chip }] of Object.entries(controls)) {
+      row.hidden = key !== selected;
+      chip.style.setProperty("--chip", state[key]);
+      chip.setAttribute("aria-pressed", String(key === selected));
       picker.value = state[key];
       if (document.activeElement !== hex || lastKey !== key)
         hex.value = state[key];
     }
+    const shade = el("shade");
+    if (lastKey !== "shade")
+      shade.value = Math.round(lightness(channels(state[selected])) * 100);
+    el("shade-value").textContent = shade.value + "%";
+    shade.style.setProperty("--shade", state[selected]);
+    shade.style.setProperty("--position", shade.value + "%");
+    shade.setAttribute("aria-label", fields[selected] + " lightness");
     if (el("theme-name").value !== state.name)
       el("theme-name").value = state.name;
     el("preset").value = state.preset;
@@ -358,14 +444,26 @@ function initBuilder(themes, app) {
     el("undo").disabled = !undo.length;
     el("redo").disabled = !redo.length;
     audits.forEach((update) => update());
+    const passed = checks.filter(
+      ([, fg, bg]) => ratio(state[fg], state[bg]) >= 4.5,
+    ).length;
+    el("score").textContent = passed + " of " + checks.length + " checks pass";
     showPreview();
     source.value = stylesheet(state);
     message.textContent = status.textContent = "";
+    try {
+      sessionStorage.setItem("sn-builder-v1", JSON.stringify(state));
+      el("draft-info").textContent =
+        "Draft saved in this tab. Save a project file before closing it.";
+    } catch {
+      el("draft-info").textContent =
+        "Tab storage unavailable. Save a project file to keep your changes.";
+    }
   }
   function valid() {
     const input = document.querySelector("#studio .paint input:invalid");
     if (!input) return true;
-    input.closest("details").open = true;
+    panel("colours");
     input.reportValidity();
     return false;
   }
@@ -409,5 +507,11 @@ function initBuilder(themes, app) {
       status.textContent = "CSS selected. Copy it manually.";
     }
   };
+  try {
+    const saved = sessionStorage.getItem("sn-builder-v1");
+    if (saved) state = parseProject(saved);
+  } catch {
+    /* A blocked or outdated draft should not disable the editor. */
+  }
   render();
 }
