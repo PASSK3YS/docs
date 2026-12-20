@@ -1,0 +1,121 @@
+<link rel="stylesheet" href="/assets/sieve.css" />
+<div id="sieve">
+  <p>
+    Build and test a filter for incoming email. Everything runs locally on your
+    device. The builder never connects to your mailbox.
+  </p>
+  <section class="starts" aria-label="Starting filters">
+    <strong>Start with</strong>
+    <button data-start="receipts">Receipts</button>
+    <button data-start="news">Newsletters</button>
+    <button data-start="github">GitHub priority</button>
+    <button data-start="blank">Blank filter</button>
+  </section>
+  <a id="review-link" href="#review-panel">Review and test ↓</a>
+  <div class="layout">
+    <div class="settings" id="conditions-panel">
+      <section>
+        <h2><span>1</span> Which emails?</h2>
+        <label class="match"
+          >Match
+          <select id="logic">
+            <option value="allof">all conditions</option>
+            <option value="anyof">any condition</option>
+          </select></label
+        >
+        <div id="conditions"></div>
+        <button id="add">+ Add condition</button>
+        <div id="exceptions"></div>
+        <button id="exclude">+ Add exception</button>
+        <p>
+          Any matching exception skips this filter, even when a condition
+          matches.
+        </p>
+      </section>
+      <section>
+        <h2><span>2</span> What should happen?</h2>
+        <label
+          >Organise mail
+          <select id="action">
+            <option value="label">Apply a label</option>
+            <option value="folder">Move to a folder</option>
+            <option value="none">Only change flags</option>
+          </select>
+        </label>
+        <label id="destination"
+          ><span>Label name</span
+          ><input id="target" maxlength="150" autocomplete="off"
+        /></label>
+        <p id="filing"></p>
+        <label class="check"
+          ><input type="checkbox" id="star" />Star the message</label
+        >
+        <label class="check"
+          ><input type="checkbox" id="seen" />Mark as read</label
+        >
+      </section>
+    </div>
+    <div class="review" id="review-panel">
+      <section>
+        <h2><span>3</span> Review your filter</h2>
+        <p id="summary"></p>
+        <p role="status" id="error"></p>
+        <details id="tester">
+          <summary>Test a sample email</summary>
+          <p>
+            Enter example values for the fields below. This estimates matches
+            for this filter alone. Use plain addresses and decoded header text.
+          </p>
+          <div id="samples"></div>
+          <p id="outcome" role="status"></p>
+          <button id="reset-sample">Clear sample</button>
+        </details>
+        <label for="script">Sieve script</label>
+        <textarea
+          id="script"
+          readonly
+          spellcheck="false"
+          rows="10"
+          placeholder="Complete your filter to see the script."
+        ></textarea>
+        <div class="buttons">
+          <button id="copy" class="primary">Copy script</button
+          ><button id="download">Download .sieve</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <details>
+          <summary>How to install in Proton Mail</summary>
+          <ol>
+            <li id="setup"></li>
+            <li>
+              Copy the script. In
+              <a href="https://mail.proton.me/" target="_blank" rel="noopener"
+                >Proton Mail on the web</a
+              >, open
+              <strong>Settings → All settings → Proton Mail → Filters</strong>.
+            </li>
+            <li>
+              Choose <strong>Add sieve filter</strong>, name it, paste the
+              script and select <strong>Save</strong>.
+            </li>
+            <li>
+              Send yourself a test message. Other filters may also run. To try a
+              rule before moving mail, start with a label.
+            </li>
+          </ol>
+          <p>Matching an address does not verify who sent the email.</p>
+          <a
+            href="https://proton.me/support/sieve-advanced-custom-filters"
+            target="_blank"
+            rel="noopener"
+            >Proton’s Sieve guide ↗</a
+          >
+        </details>
+      </section>
+      <a id="edit-link" href="#conditions-panel">Edit conditions ↑</a>
+      <a href="/docs/proton-mail/">Browse Proton Mail guides →</a>
+    </div>
+  </div>
+</div>
+<script defer src="/assets/sieve-rules.js"></script>
+<script defer src="/assets/sieve.js"></script>

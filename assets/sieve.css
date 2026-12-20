@@ -1,0 +1,221 @@
+#sieve [hidden] {
+  display: none !important;
+}
+#sieve :is(button, select, input, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 44px;
+}
+#sieve :is(input, textarea, select) {
+  width: 100%;
+  display: block;
+  margin: 5px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+#sieve textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+#sieve button {
+  font-weight: 600;
+  font-size: 15px;
+}
+#sieve button:enabled:hover {
+  border-color: var(--link);
+}
+#sieve button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+#sieve :is(.primary, button[aria-pressed="true"]) {
+  color: var(--paper);
+  background: var(--link);
+  border-color: transparent;
+}
+#sieve :is(.starts, .buttons, .match, .check) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#sieve .starts {
+  margin: 22px 0;
+}
+#sieve .starts strong {
+  margin-right: 6px;
+}
+#sieve .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+#sieve .layout section {
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 24px);
+  margin-bottom: 16px;
+  min-width: 0;
+}
+#sieve h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0 0 16px;
+}
+#sieve h2 span {
+  font-size: 16px;
+  color: var(--link);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding: 6px;
+  min-width: 34px;
+  text-align: center;
+}
+#sieve label {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 12px;
+}
+#sieve .match select {
+  width: auto;
+  margin: 0;
+}
+#sieve .rule {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+#sieve .rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#sieve .rule-top button {
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  padding: 4px;
+}
+#sieve .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#sieve .pair label {
+  min-width: 0;
+  margin: 0;
+}
+#sieve .check {
+  min-height: 44px;
+  margin: 4px 0;
+}
+#sieve input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  accent-color: var(--link);
+  margin: 0;
+}
+#sieve .layout p,
+#sieve small {
+  display: block;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 10px 0;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+#sieve .layout p:empty {
+  display: none;
+}
+#sieve :is(#error, #outcome) {
+  border-left: 3px solid var(--link);
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+}
+#sieve #error {
+  border-color: #e87965;
+}
+#sieve details {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+#sieve summary {
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 600;
+  padding: 6px 0;
+}
+#sieve ol {
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+#sieve li {
+  margin-bottom: 8px;
+}
+#sieve #script {
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 7px 0 12px;
+}
+#sieve #exclude {
+  margin-top: 8px;
+}
+@media (min-width: 901px) and (min-height: 760px) {
+  #sieve .review:not(:has(details[open])) {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 900px) {
+  #sieve .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 520px) {
+  #sieve .pair {
+    grid-template-columns: 1fr;
+  }
+  #sieve .starts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #sieve .starts strong {
+    grid-column: 1/-1;
+  }
+  #sieve .buttons button {
+    flex: auto;
+  }
+  #sieve .rule-top {
+    font-size: 15px;
+  }
+}
+
+#sieve :is(#review-link, #edit-link) {
+  display: none;
+}
+@media (max-width: 900px) {
+  #sieve :is(#review-link, #edit-link) {
+    display: block;
+    margin: 12px 0;
+  }
+}

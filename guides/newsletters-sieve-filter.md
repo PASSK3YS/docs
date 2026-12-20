@@ -7,6 +7,8 @@ type: Resource
 
 Create a **Newsletters** label. Using a label lets you find these messages together without moving them out of your inbox.
 
+[Customise this filter in the Sieve Builder](/tools/proton-mail-sieve-builder/#news)
+
 ## How to apply
 
 1. In Proton Mail on the web, open **Settings → All settings → Proton Mail → Filters**.

@@ -211,6 +211,7 @@ for (const [name, entries] of categories) {
 }
 for (const [path, title] of Object.entries({
   recommendations: "Recommendations",
+  "tools/proton-mail-sieve-builder": "Proton Mail Sieve Builder",
   "tools/qr-code-inspector": "QR Code Inspector",
   "tools/image-redactor": "Image Redactor",
   "tools/metadata-remover": "Metadata Remover",

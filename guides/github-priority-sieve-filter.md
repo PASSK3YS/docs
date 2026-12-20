@@ -7,6 +7,8 @@ type: Resource
 
 No folder or label is needed. This filter adds a star without moving the message or marking it as read.
 
+[Customise this filter in the Sieve Builder](/tools/proton-mail-sieve-builder/#github)
+
 ## How to apply
 
 1. In Proton Mail on the web, open **Settings → All settings → Proton Mail → Filters**.
