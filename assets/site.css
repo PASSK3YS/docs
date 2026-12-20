@@ -1,0 +1,359 @@
+:root {
+  color-scheme: dark;
+  --paper: light-dark(#fff, #16151d);
+  --band: light-dark(#f5f4fa, #201e29);
+  --ink: light-dark(#201c31, #faf9ff);
+  --sub: light-dark(#59546b, #b7b4c6);
+  --line: light-dark(#e4e1ef, #373440);
+  --link: light-dark(#5a38bd, #bcabff);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 "Atkinson Hyperlegible Next",
+    Arial,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+:where(header, footer, .row, .brand, nav, header a, header button, footer a) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+:is(header, footer, .row) {
+  justify-content: space-between;
+}
+:is(header, footer, .block, .intro) {
+  padding-inline: max(5%, (100% - 1120px)/2);
+}
+:where(header a, header button, footer a, .entry, .picks a) {
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button {
+  cursor: pointer;
+}
+header {
+  min-height: 64px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 16px;
+  letter-spacing: -0.5px;
+}
+.brand strong {
+  font-size: 18px;
+  letter-spacing: -0.9px;
+}
+nav {
+  gap: 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.mode {
+  padding: 9px;
+  border: 1px solid var(--line);
+  background: var(--band);
+  border-radius: 9px;
+}
+:is(a, button):hover,
+nav [aria-pressed="true"] {
+  color: var(--link);
+}
+.intro {
+  padding-block: min(5.4%, 70px);
+  background: var(--band);
+  border-bottom: 1px solid var(--line);
+}
+:is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+}
+:is(h1, h2) {
+  font-family: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h1 {
+  font-size: clamp(36px, 5.7vw, 59px);
+}
+p {
+  color: var(--sub);
+  text-wrap: pretty;
+}
+.intro p {
+  max-width: 570px;
+  font-size: clamp(15px, 1.85vw, 19px);
+  margin-top: 13px;
+}
+.block {
+  padding-block: min(4.2%, 54px);
+}
+.block + .block,
+footer {
+  border-top: 1px solid var(--line);
+}
+h2 {
+  font-size: clamp(26px, 3.5vw, 35px);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 22px;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 25px 15px 19px;
+  border: 1px solid color-mix(in srgb, var(--tone) 14%, var(--line));
+  border-radius: var(--round, 10px);
+  background: linear-gradient(
+    color-mix(in srgb, var(--tone) 10%, var(--paper)),
+    var(--paper) 88%
+  );
+  gap: 0;
+  transition: border-color 0.2s;
+}
+.entry:hover {
+  border-color: var(--tone);
+  color: var(--ink);
+}
+.tile {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--band));
+  margin-bottom: 16px;
+}
+.tile svg {
+  width: 35px;
+  height: 35px;
+}
+h3 {
+  font:
+    600 17px/1.3 "Atkinson Hyperlegible Next",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.5px;
+}
+.entry p {
+  font-size: 15px;
+  margin: 8px auto 19px;
+  max-width: 26ch;
+}
+.go {
+  margin-top: auto;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--link);
+}
+footer {
+  padding-block: 22px;
+  font-size: 12px;
+  color: var(--sub);
+}
+[hidden] {
+  display: none;
+}
+@media (max-width: 690px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    text-align: left;
+    gap: 4px 15px;
+    padding: 17px;
+  }
+  .tile {
+    grid-row: 1/4;
+    margin: 0;
+  }
+  .entry p {
+    margin: 0;
+    max-width: none;
+  }
+  nav {
+    gap: 14px;
+  }
+  .block {
+    padding-block: 26px;
+  }
+  .intro {
+    padding-block: 32px;
+  }
+}
+@media (max-width: 780px) {
+  nav {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .mode {
+    padding: 6px;
+  }
+  header {
+    gap: 12px;
+  }
+  .entry {
+    padding: 14px 10px;
+    gap: 4px 10px;
+  }
+  .tile {
+    width: 41px;
+    height: 43px;
+  }
+  .tile svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+.picks:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--paper);
+}
+.picks p {
+  margin-top: 8px;
+}
+.picks a {
+  color: var(--link);
+  font-weight: 600;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/AtkinsonHyperlegibleNext[wght].ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/AtkinsonHyperlegibleNext-Italic[wght].ttf")
+    format("truetype");
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --font: "Atkinson Hyperlegible Next", Arial, sans-serif;
+  --accent: var(--link);
+  --text: var(--ink);
+  --border: var(--line);
+  --text-muted: var(--sub);
+  --nav-bg: var(--band);
+  --bg-solid: var(--paper);
+  --accent-glow: transparent;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+}
+a {
+  color: var(--link);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 18px;
+  text-decoration: none;
+}
+.resource h1,
+.reading h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  margin-bottom: 24px;
+}
+.reading {
+  margin: 3rem auto;
+  width: min(90%, 760px);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.reading p,
+.reading pre {
+  margin: 1em 0;
+  color: var(--ink);
+}
+.reading h2,
+.reading h3 {
+  margin: 1.4em 0 0.5em;
+}
+.reading img {
+  max-width: 100%;
+  height: auto;
+}
+.reading pre {
+  overflow: auto;
+  background: var(--band);
+  border-radius: 10px;
+  padding: 18px;
+  font-size: 14px;
+}
+.guides {
+  padding: 0;
+  list-style: none;
+}
+.guides li {
+  border-top: 1px solid var(--line);
+  padding: 1.25rem 0;
+}
+.guides li a {
+  font-size: 21px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.guides li a:hover,
+.back:hover {
+  text-decoration: underline;
+}
+.guides li p {
+  margin: 0.25rem 0;
+  color: var(--sub);
+}
+@media (max-width: 460px) {
+  nav {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+  }
+  nav a:last-of-type {
+    grid-row: 2;
+    grid-column: 1/4;
+  }
+  nav button {
+    grid-column: 4;
+    grid-row: 1/3;
+  }
+  nav a {
+    min-height: 36px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+}

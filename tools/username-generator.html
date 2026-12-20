@@ -1,0 +1,259 @@
+<style>
+.ug-shell { font-family: var(--font); }
+.ug-shell p { font-family: var(--font); }
+
+.ug-cmd {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin: 0 0 6px 0;
+    flex-wrap: wrap;
+}
+.ug-cmd .prompt { color: var(--accent); white-space: nowrap; }
+.ug-cmd .cmd { color: var(--text); }
+.ug-cmd .command-name { color: var(--accent); }
+
+.ug-back {
+    font-family: var(--font);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+    display: inline-block;
+    margin-bottom: 18px;
+}
+.ug-back:hover { color: var(--accent); text-shadow: 0 0 12px var(--accent-glow); }
+
+.ug-shell { container-type: inline-size; --ug-edge: color-mix(in srgb, var(--text) 22%, transparent); }
+.ug-shell .ug-intro { color: var(--text-muted); font-size: 1rem; margin: 0 0 20px; }
+.ug-shell :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.ug-shell button, .ug-shell input { font: inherit; color: inherit; }
+.ug-shell button, .ug-shell label, .ug-shell input[type=checkbox] { cursor: pointer; }
+.ug-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; }
+.ug-controls label { grid-column: 1/-1; font-size: .85rem; }
+.ug-controls label span, .ug-footer { color: var(--text-muted); }
+.ug-shell .ug-input, .ug-shell button {
+    background: var(--nav-bg);
+    border: 1px solid var(--ug-edge);
+    border-radius: 7px;
+    padding: 10px 14px;
+    min-height: 48px;
+}
+.ug-shell .ug-input { min-width: 0; font-size: 1rem; }
+.ug-input::placeholder { color: var(--text-muted); }
+.ug-shell button { display: flex; align-items: center; gap: 10px; font-size: .85rem; }
+.ug-shell .ug-btn {
+    background: var(--text);
+    color: var(--bg-solid);
+    justify-content: center;
+    font-weight: 700;
+    padding-inline: 22px;
+}
+.ug-btn:hover { box-shadow: 0 0 16px var(--accent-glow); }
+.ug-options { display: flex; gap: 0 24px; flex-wrap: wrap; margin: 6px 0 14px; }
+.ug-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .82rem; }
+.ug-options input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.ug-results { border-top: 1px dashed var(--ug-edge); padding-top: 16px; }
+.ug-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
+.ug-heading h2 { font: 600 .95rem var(--font); margin: 0 auto 0 0; color: var(--text); }
+.ug-heading span { color: var(--accent); }
+.ug-heading output { font: .95rem var(--font); color: var(--text-muted); overflow-wrap: anywhere; }
+#results-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.ug-shell .ug-result { justify-content: space-between; text-align: left; min-width: 0; }
+.ug-result bdi { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ug-shell svg { flex: none; }
+.ug-result svg { color: var(--text-muted); }
+.ug-shell .ug-result:is(:hover,:focus-visible,.ug-copied) {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+}
+.ug-result.ug-copied svg { color: var(--text); }
+.ug-manual { margin-bottom: 12px; font-size: .85rem; }
+.ug-manual input { display: block; width: 100%; margin-top: 6px; }
+.ug-footer { margin-top: 24px; font-size: .78rem; }
+.ug-footer a { color: inherit; text-decoration: underline; }
+@container (max-width: 560px) {
+    #results-grid { grid-template-columns: minmax(0,1fr); }
+}
+@container (max-width: 420px) {
+    .ug-controls { grid-template-columns: minmax(0,1fr); }
+    .ug-options { gap: 0 16px; }
+}
+</style>
+
+<div class="page-content ug-shell">
+
+
+
+  <p class="ug-intro">Get 12 username ideas at a time. Your keyword stays in this browser.</p>
+
+  <form id="ug-form" autocomplete="off">
+    <div class="ug-controls">
+      <label for="keyword-input">Keyword <span>(optional)</span></label>
+      <input type="text" id="keyword-input" class="ug-input" placeholder="e.g. Atlas" spellcheck="false" autocapitalize="off">
+      <button type="submit" id="generate-btn" class="ug-btn">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>
+        Generate
+      </button>
+    </div>
+    <div class="ug-options">
+      <label><input type="checkbox" id="use-numbers" checked> Include numbers</label>
+      <label><input type="checkbox" id="use-special"> Special characters</label>
+    </div>
+  </form>
+
+  <section class="ug-results" aria-labelledby="ug-heading">
+    <div class="ug-heading">
+      <h2 id="ug-heading"><span aria-hidden="true">&gt;</span> Suggestions</h2>
+      <output id="ug-status" aria-live="polite">Select a name to copy</output>
+    </div>
+    <div class="ug-manual" hidden>
+      <label for="ug-selection">Copy this username manually</label>
+      <input class="ug-input" id="ug-selection" readonly>
+    </div>
+    <div id="results-grid"></div>
+    <template id="ug-card">
+      <button type="button" class="ug-result">
+        <bdi></bdi>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 9h12v12H9zM15 6V3H3v12h3"/>
+        </svg>
+      </button>
+    </template>
+    <noscript>Enable JavaScript to generate usernames locally.</noscript>
+  </section>
+
+  <div class="ug-footer">
+    Open Source. <a href="https://github.com/PASSK3YS/docs/blob/main/tools/username-generator.html" target="_blank">View source code</a>
+  </div>
+</div>
+
+<script>
+(() => {
+    const adjectives = [
+        'Silent', 'Hidden', 'Secure', 'Private', 'Encrypted', 'Digital', 'Cyber', 'Neon',
+        'Rapid', 'Swift', 'Cosmic', 'Solar', 'Lunar', 'Arctic', 'Obsidian', 'Violet',
+        'Crimson', 'Azure', 'Shadow', 'Ghost', 'Zero', 'Binary', 'Quantum', 'Glitch',
+        'Hollow', 'Iron', 'Steel', 'Titanium', 'Velvet', 'Frost', 'Amber', 'Cobalt',
+        'Copper', 'Indigo', 'Silver', 'Golden', 'Scarlet', 'Emerald', 'Teal', 'Ivory',
+        'Jade', 'Coral', 'Purple', 'Polar', 'Alpine', 'Ocean', 'Desert', 'Northern',
+        'Wild', 'Quiet', 'Bright', 'Misty', 'Wandering', 'Lucky', 'Bold', 'Daring',
+        'Witty', 'Calm', 'Curious', 'Lazy', 'Clever', 'Merry', 'Brisk', 'Gentle',
+        'Loyal', 'Brave', 'Nimble', 'Fierce', 'Fuzzy', 'Tiny', 'Grand', 'Ancient',
+        'Distant', 'Midnight', 'Electric', 'Magnetic', 'Static', 'Retro', 'Turbo', 'Sonic',
+    ];
+    const nouns = [
+        'Protocol', 'Signal', 'Node', 'Key', 'Lock', 'Vault', 'Cipher', 'Proxy',
+        'Router', 'Frame', 'Stack', 'Grid', 'Core', 'Link', 'Vector', 'Pixel',
+        'Byte', 'Echo', 'Pulse', 'Wave', 'Sphere', 'Orbit', 'Horizon', 'Nexus',
+        'Haven', 'Fortress', 'Citadel', 'Shield', 'Guard', 'Sentry', 'Falcon', 'Wolf',
+        'Hawk', 'Raven', 'Viper', 'Cobra', 'Phantom', 'Spectre', 'Nomad', 'Ronin',
+        'Beacon', 'Atlas', 'Circuit', 'Drift', 'Comet', 'Finch', 'Otter', 'Lynx',
+        'Badger', 'Gecko', 'Kestrel', 'Fox', 'Heron', 'Moth', 'Owl', 'Panda',
+        'Wren', 'Crane', 'Orca', 'Tiger', 'Whale', 'Bison', 'Mantis', 'Lotus',
+        'Cedar', 'Pine', 'Reef', 'Stone', 'Dune', 'Tide', 'Storm', 'Lake',
+        'Moon', 'Star', 'Cloud', 'Mist', 'Spark', 'Ember', 'Rune', 'Flame',
+        'Arrow', 'Trail', 'Ridge', 'Peak', 'Meadow', 'River', 'Grove', 'Cliff',
+        'Vale', 'Brook',
+    ];
+    const form = document.getElementById('ug-form');
+    const input = document.getElementById('keyword-input');
+    const results = document.getElementById('results-grid');
+    const numbers = document.getElementById('use-numbers');
+    const special = document.getElementById('use-special');
+    const status = document.getElementById('ug-status');
+    const card = document.getElementById('ug-card');
+    const manual = document.getElementById('ug-selection');
+    const sample = new Uint32Array(1);
+    let previous = new Set();
+    let copyRequest = 0;
+
+    function randomIndex(size) {
+        // Accept only complete groups of size equally likely outcomes.
+        const range = 2 ** 32;
+        const limit = range - range % size;
+        do {
+            crypto.getRandomValues(sample);
+        } while (sample[0] >= limit);
+        return sample[0] % size;
+    }
+
+    async function copyName(button, name) {
+        const request = ++copyRequest;
+        manual.parentElement.hidden = true;
+        const last = results.querySelector('.ug-copied');
+        if (last) {
+            last.classList.remove('ug-copied');
+            last.querySelector('path').setAttribute('d', card.content.querySelector('path').getAttribute('d'));
+        }
+        try {
+            await navigator.clipboard.writeText(name);
+            if (request !== copyRequest) return;
+            status.textContent = 'Copied to clipboard';
+            button.classList.add('ug-copied');
+            button.querySelector('path').setAttribute('d', 'M4 12l5 5L20 6');
+        } catch {
+            if (request !== copyRequest) return;
+            status.textContent = 'Clipboard unavailable';
+            manual.parentElement.hidden = false;
+            manual.value = name;
+            manual.focus();
+            manual.select();
+        }
+    }
+
+    function makeButton(name) {
+        const button = card.content.firstElementChild.cloneNode(true);
+        button.querySelector('bdi').textContent = name;
+        button.setAttribute('aria-label', 'Copy ' + name);
+        button.addEventListener('click', () => copyName(button, name));
+        return button;
+    }
+
+    function generate() {
+        if (!window.crypto?.getRandomValues) {
+            status.textContent = 'Random generation is unavailable in this browser.';
+            return;
+        }
+        const keyword = input.value.trim();
+        const pairs = keyword
+            ? [...nouns.map(n => [keyword, n]), ...adjectives.map(a => [a, keyword])]
+            : adjectives.flatMap(a => nouns.map(n => [a, n]));
+
+        // Keep the keyword intact. Deduplicate before adding punctuation or digits.
+        const pool = new Map();
+        for (const pair of pairs) {
+            const stem = pair.join('');
+            if (!previous.has(stem)) pool.set(stem, pair);
+        }
+        const choices = [...pool.values()];
+        const batch = new Set();
+        const buttons = [];
+        for (let i = 0; i < 12; i++) {
+            const index = randomIndex(choices.length);
+            const [left, right] = choices[index];
+            choices[index] = choices[choices.length - 1];
+            choices.pop();
+            batch.add(left + right);
+            const separator = special.checked ? '_.-!'[randomIndex(4)] : '';
+            const suffix = numbers.checked ? randomIndex(99) + 1 : '';
+            buttons.push(makeButton(left + separator + right + suffix));
+        }
+        previous = batch;
+        copyRequest++;
+        manual.parentElement.hidden = true;
+        manual.value = '';
+        results.replaceChildren(...buttons);
+        status.textContent = '12 new names · Select one to copy';
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        generate();
+    });
+    numbers.addEventListener('change', generate);
+    special.addEventListener('change', generate);
+    generate();
+})();
+</script>

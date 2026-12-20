@@ -1,0 +1,10 @@
+{
+  "name": "colfer-docs",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.2"
+  }
+}
