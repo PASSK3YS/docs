@@ -52,6 +52,7 @@ for (const [path, section] of [
   );
 }
 const categories = new Map();
+const articles = [];
 for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
   const [, meta, body] = read("guides/" + file).match(
     /^---\n([\s\S]*?)\n---\n([\s\S]*)$/,
@@ -77,18 +78,57 @@ for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
         escape(field("description")) +
         "</p></li>",
     );
+  articles.push({ path, title, name, body });
+}
+function sidebar(label, links, kind) {
+  return `<details class="rail ${kind}" open>
+<summary>${escape(label)}</summary>
+<nav aria-label="${escape(label)}">${links.join("")}</nav>
+</details>`;
+}
+
+for (const { path, title, name, body } of articles) {
+  const contents = [],
+    ids = new Set();
+  const html = marked
+    .parse(body)
+    .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, level, heading) => {
+      const label = heading.replace(/<[^>]*>/g, "");
+      const stem =
+        label
+          .toLowerCase()
+          .replace(/&[\w#]+;/g, " ")
+          .replace(/[^\p{L}\p{N}]+/gu, "-")
+          .replace(/^-|-$/g, "") || "section";
+      let id = stem;
+      for (let n = 2; ids.has(id); n++) id = stem + "-" + n;
+      ids.add(id);
+      contents.push(`<a class="level-${level}" href="#${id}">${label}</a>`);
+      return `<h${level} id="${id}" tabindex="-1">${heading}</h${level}>`;
+    });
+  const related = articles
+    .filter((a) => a.name === name)
+    .map(
+      (a) =>
+        `<a href="/${a.path}/"${a.path === path ? ' aria-current="page"' : ""}>${escape(a.title)}</a>`,
+    );
+  const toc = contents.length
+    ? sidebar("On this page", contents, "contents")
+    : "";
   page(
     path,
     title,
-    '<article class="reading">' +
-      back("/docs/" + slug(name) + "/", name) +
-      "<h1>" +
-      escape(title) +
-      "</h1>" +
-      marked.parse(body) +
-      "</article>",
+    `<div class="guide-layout">
+ ${sidebar(name + " guides", related, "related")}
+ ${toc}
+ <article class="reading">
+ <div class="crumbs"><a href="/docs/">Docs</a> / <a href="/docs/${slug(name)}/">${escape(name)}</a></div>
+ <h1>${escape(title)}</h1>${html}
+ </article></div>
+ <script src="/assets/guide.js" defer></script>`,
   );
 }
+
 for (const [name, entries] of categories) {
   page(
     "docs/" + slug(name),

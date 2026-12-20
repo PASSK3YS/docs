@@ -10,10 +10,14 @@ This easy to follow guide will show you how to add two factor authentication tok
 
 ---
 
+## Open the Authenticator editor
+
 When creating a new note, select Passwords and Tokens (or Authenticator) in the editor menu located at the top right of the screen.
 ![](https://files.horizon.pics/314ddf8d-4cac-4b11-b1d1-e288c2b672b4?a=480&region=eu-central&mime1=image&mime2=jpeg)
 
 You will then be presented with a largely blank screen like in the screenshot above.
+
+## Add your first token
 
 To add your first 2FA token, click on the Add new button on the top right.
 
@@ -36,7 +40,7 @@ Your 2FA codes will then appear in the Authenticator editor list like this:
 ![](https://files.horizon.pics/b75714d6-f38d-4e60-b51d-a1af7fe0bd5b?a=480&region=eu-central&mime1=image&mime2=jpeg)
 
 
-**Optional:**
+## Colour-code your entries (optional)
 
 You can also colour-code different 2FA entries in your Authenticator note.
 

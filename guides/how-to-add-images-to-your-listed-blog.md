@@ -8,6 +8,8 @@ I get many people asking me how I am able to add images to some of my blog posts
 
 ---
 
+## Choose an image host
+
 **1:** You need to sign up to a third-party image hosting website.
 
 *(As Listed.to doesn't have first party image support from Standard Notes, you will need a third-party image hosting site for your images)*
@@ -24,6 +26,8 @@ I have listed a few image hosting sites that I've used in the past:
 
 **2:** Once you've made an account on your chosen image hosting website, upload the images you want to include in your blog post on Listed.
 
+## Insert the image
+
 **3:** In Standard Notes, open the note that you want to publish on Listed.to. In the editor on the note you've opened, insert an image tag with the link to your image.
 
 Copy and paste the following into the note:
@@ -33,6 +37,8 @@ Copy and paste the following into the note:
 **4:** Copy the **CDN URL** from the image hosting provider and replace the example URL in the image tag.
 
 *For the best results, make sure to use a markdown editor so you can split the page to see if the image tag has worked.*
+
+## Publish and check the post
 
 **5:** Save your note and sync it with Listed.to.
 

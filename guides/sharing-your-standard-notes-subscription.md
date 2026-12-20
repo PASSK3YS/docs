@@ -10,11 +10,13 @@ Sharing a subscription with others is easy and requires a few steps.
 
 Before following these steps, you need to make sure that the person you want to share the subscription with has set up a free Standard Notes account. If they haven't done this, the invite link will not work when accepting.
 
-## To share your Professional subscription:
+## Send an invitation
 
 - Open your preferences menu in the bottom left corner of the Standard Notes app.
 - On the account section, scroll down to the "subscription sharing" box and click on the "invite button."
 - Input the invitee email into the box and click "send invite."
+
+## Accept the invitation
 
 The invitee will then get an email containing a clickable link.
 When clicking on the link, they should get a text dialogue stating the following;
