@@ -7,7 +7,7 @@ import {
   existsSync,
   rmSync,
 } from "node:fs";
-import { marked } from "marked";
+import { renderGuide } from "./highlight.mjs";
 import { contributorCard } from "./contributors.mjs";
 import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
@@ -55,7 +55,6 @@ function page(path, title, content, metadata) {
 page("404.html", "Page not found", read("404.html"));
 const docs = read("docs.html"),
   tools = read("tools.html");
-page("", "", "" + read("home.html") + docs + tools);
 for (const [path, section] of [
   ["docs", docs],
   ["tools", tools],
@@ -98,6 +97,7 @@ for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
         "</p></li>",
     );
   articles.push({
+    ...(await contributorCard(file)),
     path,
     title,
     name,
@@ -106,6 +106,25 @@ for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
     description: field("description"),
   });
 }
+const recent = articles
+  .filter((a) => a.latest)
+  .sort(
+    (a, b) =>
+      Date.parse(b.latest) - Date.parse(a.latest) ||
+      a.title.localeCompare(b.title, "en"),
+  )
+  .slice(0, 3);
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+const updates = recent.length
+  ? `<section class="block updates"><h2>Recently updated</h2>
+  ${recent.map((a) => `<a href="/${a.path}/"><span>${escape(a.name)}</span><strong>${escape(a.title)}</strong><time datetime="${a.latest}">${shortDate.format(new Date(a.latest))}</time></a>`).join("")}
+  </section>`
+  : "";
+page("", "", read("home.html") + docs + tools + updates);
+
 function sidebar(label, links, kind) {
   return `<details class="rail ${kind}" open>
 <summary>${escape(label)}</summary>
@@ -113,12 +132,17 @@ function sidebar(label, links, kind) {
 </details>`;
 }
 
-for (const { path, title, name, body, file, description } of articles) {
+function neighbour(article, rel) {
+  if (!article) return "";
+  return `<a rel="${rel}" href="/${article.path}/"><span>${rel === "prev" ? "← Previous" : "Next →"}</span>${escape(article.title)}</a>`;
+}
+
+for (const { path, title, name, body, file, description, card } of articles) {
   const contents = [],
     ids = new Set();
-  const html = marked
-    .parse(body)
-    .replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, level, heading) => {
+  const html = renderGuide(body, file).replace(
+    /<h([23])>([\s\S]*?)<\/h\1>/g,
+    (_, level, heading) => {
       const label = heading.replace(/<[^>]*>/g, "");
       const stem =
         label
@@ -131,13 +155,19 @@ for (const { path, title, name, body, file, description } of articles) {
       ids.add(id);
       contents.push(`<a class="level-${level}" href="#${id}">${label}</a>`);
       return `<h${level} id="${id}" tabindex="-1">${heading}</h${level}>`;
-    });
-  const related = articles
-    .filter((a) => a.name === name)
-    .map(
-      (a) =>
-        `<a href="/${a.path}/"${a.path === path ? ' aria-current="page"' : ""}>${escape(a.title)}</a>`,
-    );
+    },
+  );
+  const group = articles.filter((a) => a.name === name);
+  const index = group.findIndex((a) => a.path === path);
+  const pager =
+    group.length > 1
+      ? `<nav class="pager" aria-label="More guides in ${escape(name)}">
+    ${neighbour(group[index - 1], "prev")}${neighbour(group[index + 1], "next")}</nav>`
+      : "";
+  const related = group.map(
+    (a) =>
+      `<a href="/${a.path}/"${a.path === path ? ' aria-current="page"' : ""}>${escape(a.title)}</a>`,
+  );
   const toc = contents.length
     ? sidebar("On this page", contents, "contents")
     : "";
@@ -150,7 +180,8 @@ for (const { path, title, name, body, file, description } of articles) {
  <article class="reading">
  <div class="crumbs"><a href="/docs/">Docs</a> / <a href="/docs/${slug(name)}/">${escape(name)}</a></div>
  <h1>${escape(title)}</h1>${html}
- ${await contributorCard(file)}
+ ${pager}
+ ${card}
  </article></div>
  <script src="/assets/guide.js" defer></script>`,
     { category: name, description, article: true },
@@ -175,6 +206,7 @@ for (const [path, title] of Object.entries({
   recommendations: "Recommendations",
   "tools/username-generator": "Username Generator",
   "tools/standard-notes-themes": "Standard Notes Themes",
+  "tools/standard-notes-theme-builder": "Standard Notes Theme Builder",
   "tools/snowflake": "Tor Snowflake Proxy",
 })) {
   const link =
@@ -189,7 +221,9 @@ for (const [path, title] of Object.entries({
       "<h1>" +
       title +
       "</h1>" +
-      read(path + ".html") +
+      read(path + ".html").replace(/\{\{preview-(css|html|js)\}\}/g, (_, ext) =>
+        read("notes/preview." + ext),
+      ) +
       "</div>",
   );
 }

@@ -8,6 +8,9 @@ Use Node.js 24 and run `npm ci`, then `npm run build`. Serve the generated `dist
 - Add Markdown files in `guides/` with title, description and category fields. The filename determines the URL.
 - Contributor cards use each guide’s Git history. The Pages build also resolves GitHub profiles for commits made without GitHub noreply addresses. Local builds work offline after dependency installation.
 - Edit `recommendations.html` and the individual tools in `tools/` directly.
+- The theme gallery and CSS builder share their sample notes, palettes and preview in `notes/`. The builder exports a stylesheet for a theme project.
+- Guide navigation follows the category list order. The homepage lists the three newest guide edits by Git commit date. Use full Git history to reproduce these dates locally.
+- Use fenced code blocks with language names such as `sieve`, `regex`, `markdown`, `css` and `javascript`. Highlighting runs during the build.
 
 ## Link previews
 

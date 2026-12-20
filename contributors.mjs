@@ -65,11 +65,12 @@ export async function contributorCard(file) {
   const edited = latest
     ? `<time datetime="${latest}">Last edited ${dateFormat.format(new Date(latest))}</time>`
     : "";
-  return `<aside class="credits" aria-label="Guide contributors">
+  const card = `<aside class="credits" aria-label="Guide contributors">
     <div><div class="credit-heading">
     <a href="${url}/commits/main/${path}">${authors.size === 1 ? "Contributor" : "Contributors"}</a>
     ${edited}</div>
     <div class="authors">${people}</div></div>
     ${edit}
   </aside>`;
+  return { card, latest };
 }

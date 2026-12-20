@@ -18,6 +18,8 @@ const summaries = {
     "Compare the apps and services I use, with pros and cons for each and no affiliate links.",
   "tools/standard-notes-themes":
     "Preview custom Standard Notes themes and copy the installation link for your favourite.",
+  "tools/standard-notes-theme-builder":
+    "Customise a Standard Notes palette, preview your colours and export the theme as CSS in your browser.",
   "tools/username-generator":
     "Generate 12 random username ideas at a time with optional keywords, numbers and symbols. Everything runs in your browser.",
   "tools/snowflake":
