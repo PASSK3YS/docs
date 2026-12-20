@@ -8,6 +8,7 @@ import {
   rmSync,
 } from "node:fs";
 import { marked } from "marked";
+import { contributorCard } from "./contributors.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
 const escape = (text) =>
@@ -78,7 +79,7 @@ for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
         escape(field("description")) +
         "</p></li>",
     );
-  articles.push({ path, title, name, body });
+  articles.push({ path, title, name, body, file });
 }
 function sidebar(label, links, kind) {
   return `<details class="rail ${kind}" open>
@@ -87,7 +88,7 @@ function sidebar(label, links, kind) {
 </details>`;
 }
 
-for (const { path, title, name, body } of articles) {
+for (const { path, title, name, body, file } of articles) {
   const contents = [],
     ids = new Set();
   const html = marked
@@ -124,6 +125,7 @@ for (const { path, title, name, body } of articles) {
  <article class="reading">
  <div class="crumbs"><a href="/docs/">Docs</a> / <a href="/docs/${slug(name)}/">${escape(name)}</a></div>
  <h1>${escape(title)}</h1>${html}
+ ${await contributorCard(file)}
  </article></div>
  <script src="/assets/guide.js" defer></script>`,
   );
