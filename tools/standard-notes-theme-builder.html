@@ -42,6 +42,7 @@
         <button data-panel="colours" aria-pressed="true">Colours</button>
         <button data-panel="type" aria-pressed="false">Type</button>
         <button data-panel="access" aria-pressed="false">Contrast</button>
+        <button data-panel="custom" aria-pressed="false">CSS</button>
         <button data-panel="project" aria-pressed="false">Files</button>
       </div>
       <div role="status" id="studio-message"></div>
@@ -73,19 +74,48 @@
             <option value="7">Higher contrast · 7:1</option>
           </select>
         </label>
+        <p id="palette-only" hidden>These results cover palette colours only. Custom CSS can change the final contrast.</p>
         <p id="score" role="status"></p>
         <button id="improve" class="primary" hidden>Improve text colours</button>
         <p id="fix-info" hidden>Adjusts shared text colours across their backgrounds. Undo reverses the changes.</p>
         <div id="audit"></div>
+      </section>
+      <section id="custom" hidden>
+        <label for="custom-css">Custom CSS</label>
+        <p>Write complete rules here. They go after the generated styles, so you can override them without losing edits when you change palettes.</p>
+        <textarea id="custom-css" rows="8" maxlength="65536" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder=":root {&#10;  --sn-stylekit-info-color: #d95f86;&#10;}"></textarea>
+        <button id="example-css">Insert example</button>
+        <p>The preview recognises common six-digit hex colours in <code>:root</code>. Other rules are exported as written. Contrast checks use the palette only.</p>
+        <label for="combined-css">Full theme CSS</label>
+        <textarea id="combined-css" rows="9" readonly spellcheck="false"></textarea>
+        <button id="copy-combined">Copy full CSS</button>
+        <p role="status" id="custom-status"></p>
       </section>
       <section id="project" class="theme-export" hidden>
         <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
         <div class="actions"><button class="download primary">Download CSS</button><button id="copy-css">Copy CSS</button></div>
         <div role="status" id="export-status"></div>
         <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
-        <p>Use the CSS in a <a href="/docs/standard-notes-theme-template/">Standard Notes theme project</a>. Typography support varies by editor.</p>
+        <h2>Install in Standard Notes</h2>
+        <p>Standard Notes needs a link to a hosted theme. The CSS file alone cannot be installed.</p>
+        <ol class="install-steps">
+          <li>Choose a public HTTPS folder you control, such as a <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages site</a>. Use a separate folder for each theme. For example, if the stylesheet will be at <code>https://example.org/dusk/theme.css</code>, enter <code>https://example.org/dusk/</code>.
+            <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/my-theme/" autocomplete="off" spellcheck="false"></label>
+          </li>
+          <li>Download and unzip the hosting package. Publish <code>theme.css</code>, <code>ext.json</code> and <code>theme.zip</code> together in that folder. Leave the inner ZIP intact. Your host must allow cross-origin requests (CORS).
+            <button id="package">Download hosting ZIP</button>
+            <p id="package-status" role="status"></p>
+          </li>
+          <li>Check that the install link opens the JSON file without signing in. The builder does not upload files or verify the link.
+            <label>Install link<input id="install-link" readonly placeholder="Enter a hosting folder above"></label>
+            <button id="copy-install" disabled>Copy install link</button>
+          </li>
+          <li>In Standard Notes on web or desktop, open <strong>Preferences → Plugins → Install Custom Plugin</strong>. Paste the install link, select <strong>Install</strong>, review the details and confirm.</li>
+          <li>Open <strong>Quick Settings → Themes</strong> and select your theme.</li>
+        </ol>
+        <p>Only install themes from sources you trust. Review custom CSS before publishing. Remote fonts or images can contact other sites when the theme is active.</p>
         <h2>Editable project</h2>
-        <p>Save a JSON file to reopen your design on any device. Sample notes stay out of your files.</p>
+        <p>This JSON file reopens your design in the builder. It includes custom CSS and excludes sample notes. Use the hosted ext.json link for installation.</p>
         <div class="actions">
           <button id="save-project">Save project</button><button id="load-project">Open project</button>
           <input type="file" id="project-file" accept=".json,application/json" hidden>
@@ -95,10 +125,11 @@
     </div>
   </div>
 </div>
+<script src="/assets/fflate.js"></script>
 <script src="/assets/builder.js"></script>
 <script>
 (()=>{
 {{preview-js}}
-initBuilder(themes, app);
+initBuilder(app);
 })();
 </script>

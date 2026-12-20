@@ -20,6 +20,8 @@ const back = (url, label) =>
 const links = new Set();
 rmSync("dist", { recursive: true, force: true });
 cpSync("assets", "dist/assets", { recursive: true });
+cpSync("node_modules/fflate/umd/index.js", "dist/assets/fflate.js");
+cpSync("node_modules/fflate/LICENSE", "dist/assets/fflate-LICENSE.txt");
 // Serve the reader and its WebAssembly binary from the same site.
 const zxing = "node_modules/zxing-wasm/";
 cpSync(zxing + "dist/iife/reader/index.js", "dist/assets/qr-reader.js");

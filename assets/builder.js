@@ -1,4 +1,60 @@
-function initBuilder(themes, app) {
+function initBuilder(app) {
+  const themes = [
+    {
+      name: "Dusk",
+      bg: "#191d2c",
+      side: "#111523",
+      fg: "#f4efff",
+      body: "#d8dff2",
+      tone: "#ffac95",
+      line: "#3e445c",
+    },
+    {
+      name: "Lagoon",
+      bg: "#10252b",
+      side: "#0b1b22",
+      fg: "#e8fbff",
+      body: "#cee5ea",
+      tone: "#67def4",
+      line: "#33545e",
+    },
+    {
+      name: "Bramble",
+      bg: "#291b29",
+      side: "#201520",
+      fg: "#fff2fb",
+      body: "#ead4e4",
+      tone: "#ff9bc7",
+      line: "#56394e",
+    },
+    {
+      name: "Porcelain",
+      bg: "#fafbff",
+      side: "#ebeff8",
+      fg: "#20253d",
+      body: "#363b54",
+      tone: "#5037b6",
+      line: "#cbd2e4",
+    },
+    {
+      name: "Linen",
+      bg: "#fffbef",
+      side: "#f4ecd9",
+      fg: "#352b22",
+      body: "#504636",
+      tone: "#963b17",
+      line: "#dccfb7",
+    },
+    {
+      name: "Willow",
+      bg: "#f5fbf5",
+      side: "#e4f1e5",
+      fg: "#163c32",
+      body: "#284b40",
+      tone: "#00664e",
+      line: "#c4d9ca",
+    },
+  ];
   const el = (id) => document.getElementById(id);
   const source = document.querySelector(".theme-export textarea");
   const message = el("studio-message"),
@@ -118,11 +174,12 @@ function initBuilder(themes, app) {
   const initial = (preset) => ({
     version: 1,
     name: "My theme",
+    customCSS: "",
     preset,
     ...defaults,
     ...palette(preset),
   });
-  let state = initial("Dark Mint"),
+  let state = initial("Dusk"),
     compare = false,
     lastKey = null;
   function slug() {
@@ -195,12 +252,56 @@ function initBuilder(themes, app) {
     ].join("\n");
   }
 
-  // Store only validated design settings, never note text or executable CSS.
+  // Keep user CSS as text. Never attach it to the document.
+  function fullCSS() {
+    const base = stylesheet(state);
+    return state.customCSS
+      ? base + "\n/* Custom CSS */\n" + state.customCSS + "\n"
+      : base;
+  }
+  function previewState() {
+    if (!state.customCSS || !window.CSSStyleSheet?.prototype.replaceSync)
+      return state;
+    const preview = { ...state };
+    const map = {
+      "background-color": "bg",
+      "editor-background-color": "bg",
+      "secondary-background-color": "side",
+      "foreground-color": "fg",
+      "editor-foreground-color": "body",
+      "info-color": "tone",
+      "border-color": "line",
+      "contrast-background-color": "sel",
+      "input-placeholder-color": "muted",
+      "success-color": "success",
+      "warning-color": "warning",
+      "danger-color": "danger",
+    };
+    try {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(state.customCSS);
+      for (const rule of sheet.cssRules) {
+        if (rule.selectorText !== ":root") continue;
+        for (const [name, key] of Object.entries(map)) {
+          const value = rule.style
+            .getPropertyValue("--sn-stylekit-" + name)
+            .trim();
+          if (/^#[0-9a-f]{6}$/i.test(value)) preview[key] = value;
+        }
+      }
+    } catch {
+      return state;
+    }
+    return preview;
+  }
   function parseProject(text) {
     const data = JSON.parse(text);
     if (
       data?.version !== 1 ||
-      !themes.some((t) => t.name === data.preset) ||
+      typeof data.preset !== "string" ||
+      (data.customCSS !== undefined &&
+        (typeof data.customCSS !== "string" ||
+          data.customCSS.length > 65536)) ||
       typeof data.name !== "string" ||
       data.name.length > 64
     )
@@ -211,6 +312,7 @@ function initBuilder(themes, app) {
       version: 1,
       name: data.name,
       preset: data.preset,
+      customCSS: data.customCSS ?? "",
       font: data.font,
     };
     for (const key of Object.keys(fields)) {
@@ -230,6 +332,9 @@ function initBuilder(themes, app) {
         throw Error();
       clean[key] = n;
     }
+    // Older projects used gallery palettes. Preserve every saved colour.
+    if (!themes.some((t) => t.name === clean.preset))
+      clean.preset = luminance(clean.bg) < 0.18 ? "Dusk" : "Porcelain";
     return clean;
   }
 
@@ -257,7 +362,27 @@ function initBuilder(themes, app) {
   el("redo").onclick = () => travel(redo, undo);
   el("studio").addEventListener("focusout", () => (lastKey = null));
   el("studio").addEventListener("change", () => (lastKey = null));
-  for (const t of themes) el("preset").add(new Option(t.name, t.name));
+  for (const mode of ["Dark", "Light"]) {
+    const group = document.createElement("optgroup");
+    group.label = mode;
+    for (const t of themes)
+      if (luminance(t.bg) < 0.18 === (mode === "Dark"))
+        group.append(new Option(t.name, t.name));
+    el("preset").append(group);
+  }
+  const custom = el("custom-css");
+  custom.oninput = () => change({ customCSS: custom.value }, "customCSS");
+  el("example-css").onclick = () => {
+    const example = ":root {\n  --sn-stylekit-info-color: #d95f86;\n}";
+    const value = (custom.value ? custom.value + "\n\n" : "") + example;
+    if (value.length > custom.maxLength) {
+      el("custom-status").textContent = "Not enough space for an example.";
+      return;
+    }
+    change({ customCSS: value });
+    custom.focus();
+    custom.setSelectionRange(value.length, value.length);
+  };
   el("preset").onchange = (e) =>
     change({ preset: e.target.value, ...palette(e.target.value) });
   el("theme-name").oninput = (e) => change({ name: e.target.value }, "name");
@@ -454,7 +579,7 @@ function initBuilder(themes, app) {
   };
   function showPreview() {
     el("compare-note").hidden = !compare;
-    const s = compare ? initial(state.preset) : state;
+    const s = compare ? initial(state.preset) : previewState();
     for (const key of Object.keys(fields))
       app.style.setProperty("--" + key, s[key]);
     app.style.setProperty("--editor-font", fonts[s.font]);
@@ -517,7 +642,13 @@ function initBuilder(themes, app) {
     el("redo").disabled = !redo.length;
     updateContrast();
     showPreview();
-    source.value = stylesheet(state);
+    if (custom.value !== state.customCSS) custom.value = state.customCSS;
+    el("palette-only").hidden = !state.customCSS.trim();
+    source.value = fullCSS();
+    const combined = el("combined-css");
+    combined.value = source.value;
+    if (lastKey === "customCSS") combined.scrollTop = combined.scrollHeight;
+    el("custom-status").textContent = el("package-status").textContent = "";
     message.textContent = status.textContent = "";
     try {
       sessionStorage.setItem("sn-builder-v1", JSON.stringify(state));
@@ -551,7 +682,7 @@ function initBuilder(themes, app) {
     if (!file) return;
     e.target.value = "";
     try {
-      if (file.size > 32768) throw Error();
+      if (file.size > 512 * 1024) throw Error();
       change(parseProject(await file.text()));
       message.textContent =
         "Project opened. Undo restores your previous theme.";
@@ -562,17 +693,101 @@ function initBuilder(themes, app) {
   };
   document.querySelector(".theme-export .download").onclick = () =>
     download(".css", source.value, "text/css");
-  el("copy-css").onclick = async () => {
-    if (!valid()) return;
-    const css = source.value;
+  async function copyField(field, feedback, success) {
+    const value = field.value;
     try {
-      await navigator.clipboard.writeText(css);
-      if (css === source.value) status.textContent = "CSS copied.";
+      await navigator.clipboard.writeText(value);
+      if (field.value === value) feedback.textContent = success;
     } catch {
-      source.closest("details").open = true;
-      source.focus();
-      source.select();
-      status.textContent = "CSS selected. Copy it manually.";
+      const details = field.closest("details");
+      if (details) details.open = true;
+      field.focus();
+      field.select();
+      feedback.textContent = "Text selected. Copy it manually.";
+    }
+  }
+  el("copy-css").onclick = () => {
+    if (valid()) copyField(source, status, "CSS copied.");
+  };
+  el("copy-combined").onclick = () =>
+    copyField(el("combined-css"), el("custom-status"), "CSS copied.");
+  const host = el("host-url"),
+    link = el("install-link"),
+    feedback = el("package-status");
+  function folder() {
+    try {
+      const url = new URL(host.value);
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        url.search ||
+        url.hash ||
+        /\.(css|json|zip)$/i.test(url.pathname)
+      )
+        return;
+      if (!url.pathname.endsWith("/")) url.pathname += "/";
+      return url;
+    } catch {
+      return;
+    }
+  }
+  host.oninput = () => {
+    const url = folder();
+    link.value = url ? new URL("ext.json", url).href : "";
+    el("copy-install").disabled = !url;
+    feedback.textContent = "";
+  };
+  el("copy-install").onclick = () =>
+    copyField(link, feedback, "Install link copied.");
+  el("package").onclick = async () => {
+    if (!valid()) return;
+    host.oninput();
+    const url = folder();
+    if (!url) {
+      feedback.textContent =
+        "Enter an HTTPS folder URL such as https://example.org/theme/.";
+      host.focus();
+      return;
+    }
+    const css = source.value,
+      name = state.name.trim() || "My theme";
+    const latest = link.value;
+    try {
+      const { zipSync, strToU8 } = fflate;
+      const bytes = await crypto.subtle.digest("SHA-256", strToU8(latest));
+      if (
+        latest !== link.value ||
+        css !== source.value ||
+        name !== (state.name.trim() || "My theme")
+      )
+        return;
+      const id = Array.from(new Uint8Array(bytes, 0, 12), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+      const manifest = {
+        identifier: "custom.theme." + id,
+        name,
+        version: "1.0.0",
+        description: name + " theme for Standard Notes",
+        content_type: "SN|Theme",
+        area: "themes",
+        main: "theme.css",
+        url: new URL("theme.css", url).href,
+        latest_url: latest,
+        download_url: new URL("theme.zip", url).href,
+      };
+      const files = {
+        "theme.css": strToU8(css),
+        "ext.json": strToU8(JSON.stringify(manifest, null, 2)),
+      };
+      const bundle = zipSync({ ...files, "theme.zip": zipSync(files) });
+      download("-hosting.zip", bundle, "application/zip");
+      feedback.textContent =
+        "Package ready. Publish the three files before using your install link.";
+    } catch {
+      feedback.textContent =
+        "Could not create the ZIP. Reload the builder over HTTPS and try again.";
     }
   };
   try {
