@@ -428,6 +428,34 @@ button:focus-visible {
   padding: 18px;
   font-size: 14px;
 }
+.code-block {
+  margin-block: 1em;
+  padding-top: 10px;
+  background: var(--band);
+  border-radius: 10px;
+}
+.code-block button {
+  display: block;
+  margin: 0 10px 0 auto;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--link);
+  font: 600 15px/1.4 var(--font);
+}
+.code-block button:hover {
+  border-color: currentColor;
+}
+.code-block pre {
+  margin: 0;
+  padding-top: 10px;
+}
+@media (pointer: coarse) {
+  .code-block button {
+    min-height: 44px;
+  }
+}
 .guides {
   padding: 0;
   list-style: none;

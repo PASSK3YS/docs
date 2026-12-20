@@ -1,5 +1,36 @@
 {
   const compact = window.matchMedia("(max-width: 980px)");
+  for (const code of document.querySelectorAll(".reading pre > code")) {
+    const pre = code.parentElement;
+    const block = document.createElement("div");
+    block.className = "code-block";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-live", "polite");
+    pre.before(block);
+    block.append(button, pre);
+
+    let reset;
+    button.addEventListener("click", async () => {
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Copied!";
+      } catch {
+        // Clipboard access can be blocked by browser permissions.
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Selected — copy manually";
+      }
+      reset = setTimeout(() => {
+        button.textContent = "Copy";
+      }, 2500);
+    });
+  }
   const rails = document.querySelectorAll(".rail");
   function resizeMenus() {
     for (const rail of rails) rail.open = !compact.matches;
