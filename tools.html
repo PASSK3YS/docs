@@ -1,8 +1,45 @@
-<section class="block">
+<section class="block tool-directory">
   <h2>Tools</h2>
-  <div class="grid tools-grid">
+  <div id="tool-filters" hidden>
+    <label class="tool-search">
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        id="tool-query"
+        aria-label="Search tools"
+        aria-controls="tool-list"
+        placeholder="Search tools or tasks"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    <div
+      class="tool-categories"
+      role="group"
+      aria-label="Filter tools by category"
+    ></div>
+    <div class="tool-results">
+      <span id="tool-count" role="status"></span>
+      <button id="tool-reset" hidden>Clear filters</button>
+    </div>
+  </div>
+  <div class="grid tools-grid" id="tool-list">
     <a
       href="/tools/standard-notes-themes/"
+      data-categories="Standard Notes"
+      data-keywords="standardnotes gallery colours colors dark light install"
       class="entry"
       style="--tone: #6873ff"
       ><span class="tile"
@@ -28,6 +65,8 @@
     >
     <a
       href="/tools/standard-notes-theme-builder/"
+      data-categories="Standard Notes"
+      data-keywords="standardnotes editor create custom colours colors typography contrast palette dark light"
       class="entry"
       style="--tone: #22ad93"
     >
@@ -52,6 +91,8 @@
     </a>
     <a
       href="/tools/proton-mail-sieve-builder/"
+      data-categories="Proton Mail"
+      data-keywords="protonmail email rules sort labels folders newsletter inbox receipts"
       class="entry"
       style="--tone: #9475ff"
     >
@@ -74,7 +115,13 @@
       <p>Build and test email filters for Proton Mail.</p>
       <span class="go">Build a filter &nbsp;→</span>
     </a>
-    <a href="/tools/qr-code-inspector/" class="entry" style="--tone: #a185ff">
+    <a
+      href="/tools/qr-code-inspector/"
+      data-categories="Privacy,Utilities"
+      data-keywords="qrcode scan scanner read decode links url screenshot"
+      class="entry"
+      style="--tone: #a185ff"
+    >
       <span class="tile">
         <svg
           viewBox="0 0 40 40"
@@ -94,7 +141,13 @@
       <p>See what a QR code contains without opening its links.</p>
       <span class="go">Open tool &nbsp;→</span>
     </a>
-    <a href="/tools/image-redactor/" class="entry" style="--tone: #e87965">
+    <a
+      href="/tools/image-redactor/"
+      data-categories="Images,Privacy"
+      data-keywords="photos screenshot hide censor redact pixelation blackout sensitive"
+      class="entry"
+      style="--tone: #e87965"
+    >
       <span class="tile">
         <svg
           viewBox="0 0 40 40"
@@ -123,7 +176,13 @@
       <p>Cover, blur or pixelate parts of an image.</p>
       <span class="go">Open tool &nbsp;→</span>
     </a>
-    <a href="/tools/metadata-remover/" class="entry" style="--tone: #329ece">
+    <a
+      href="/tools/metadata-remover/"
+      data-categories="Images,Privacy"
+      data-keywords="exif gps strip clean photos jpeg png webp camera location"
+      class="entry"
+      style="--tone: #329ece"
+    >
       <span class="tile">
         <svg
           viewBox="0 0 40 40"
@@ -147,7 +206,12 @@
       </p>
       <span class="go">Open tool &nbsp;→</span>
     </a>
-    <a href="/tools/username-generator/" class="entry" style="--tone: #ca579b"
+    <a
+      href="/tools/username-generator/"
+      data-categories="Privacy,Utilities"
+      data-keywords="alias identity nickname random name"
+      class="entry"
+      style="--tone: #ca579b"
       ><span class="tile"
         ><svg aria-hidden="true" viewBox="0 0 40 40">
           <defs>
@@ -168,7 +232,12 @@
       <h3>Username Generator</h3>
       <p>Generate random usernames with optional keywords and numbers.</p>
       <span class="go">Open tool &nbsp;→</span></a
-    ><a href="/tools/snowflake/" class="entry" style="--tone: #8555ff"
+    ><a
+      href="/tools/snowflake/"
+      data-categories="Privacy"
+      data-keywords="censorship volunteer internet access"
+      class="entry"
+      style="--tone: #8555ff"
       ><span class="tile"
         ><svg aria-hidden="true" viewBox="0 0 40 40">
           <defs>
@@ -193,4 +262,8 @@
       <span class="go">Volunteer &nbsp;→</span></a
     >
   </div>
+  <p class="tool-empty" hidden>
+    Try another search or clear the filters to see all tools.
+  </p>
 </section>
+<script defer src="/assets/tool-filters.js"></script>

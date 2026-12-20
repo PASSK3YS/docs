@@ -7,7 +7,7 @@ const summaries = {
   "": "Browse Kieran’s privacy guides, browser tools and software recommendations for Standard Notes, Proton Mail and Discord.",
   docs: "Find step-by-step guides, templates and filters for Standard Notes, Proton Mail and Discord.",
   tools:
-    "Remove image metadata, explore Standard Notes themes, generate usernames or volunteer with Tor Snowflake.",
+    "Search tools for privacy, images, Standard Notes and Proton Mail, or browse everyday utilities.",
   "docs/standard-notes":
     "Learn how to use the Authenticator editor, add images to Listed posts, share a subscription and customise Standard Notes.",
   "docs/proton-mail":
