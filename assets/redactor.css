@@ -54,3 +54,40 @@
   margin-top: 14px;
   color: var(--sub);
 }
+
+#editor .effects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+#editor #adjust {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--band);
+  margin-bottom: 12px;
+}
+#adjust label {
+  font-weight: 600;
+}
+#adjust output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+#strength {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 40px;
+  accent-color: var(--link);
+  cursor: pointer;
+}
+#cleaner #scope {
+  margin: 0;
+}
+#cleaner #warning {
+  font-size: 15px;
+  border-left: 3px solid #e87965;
+  padding-left: 12px;
+  margin-bottom: 10px;
+}

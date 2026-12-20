@@ -1,10 +1,7 @@
 <link rel="stylesheet" href="/assets/metadata.css" />
 <link rel="stylesheet" href="/assets/redactor.css" />
 <section id="cleaner" aria-label="Image redactor">
-  <p>
-    Cover private details with solid blocks. Download a flattened PNG that
-    replaces the covered pixels and leaves your original untouched.
-  </p>
+  <p>Cover, blur or pixelate parts of an image.</p>
   <p class="local">
     <strong>Everything runs locally on your device.</strong> Your images are
     never uploaded.
@@ -34,6 +31,21 @@
     <small>Still JPEG, PNG or WebP · 25 MB each</small>
   </button>
   <div id="editor" hidden>
+    <div class="effects" role="group" aria-label="Redaction style">
+      <button data-effect="solid" aria-pressed="true">Solid</button>
+      <button data-effect="blur" aria-pressed="false">Blur</button>
+      <button data-effect="pixelate" aria-pressed="false">Pixelate</button>
+    </div>
+    <div id="adjust" hidden>
+      <label for="strength" id="strength-label">Strength</label>
+      <output for="strength" id="amount"></output>
+      <input type="range" id="strength" min="1" max="10" value="6" />
+      <small id="scope"></small>
+    </div>
+    <p id="warning" hidden>
+      <strong>Use Solid for sensitive details.</strong> Blurred or pixelated
+      content may still be recognisable.
+    </p>
     <p id="hint">
       Drag over each detail you want to hide. Leave a little space around the
       edges.
@@ -67,9 +79,10 @@
   <details>
     <summary>How does redaction work?</summary>
     <p>
-      Each black rectangle replaces the pixels beneath it in the downloaded
-      copy. The PNG contains no editable layers or original image metadata.
-      Check that every detail is fully covered before sharing.
+      Solid replaces the covered pixels with black and stays on top of other
+      effects. Blur softens detail. Pixelate groups pixels into larger squares.
+      The PNG contains no editable layers or original image metadata. Check that
+      every detail is fully covered before sharing.
     </p>
     <p>
       For small details, zoom in and use Pan to move around. Switch back to Draw

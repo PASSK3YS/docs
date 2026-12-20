@@ -21,7 +21,7 @@ const summaries = {
   "tools/standard-notes-theme-builder":
     "Build a Standard Notes theme with custom colours and typography, check contrast, save your project and export CSS.",
   "tools/image-redactor":
-    "Cover private details in photos and screenshots with solid blocks and download a flattened PNG. Everything runs locally on your device.",
+    "Cover, blur or pixelate parts of an image.",
   "tools/metadata-remover":
     "Remove embedded location, camera and author data from JPEG, PNG and WebP images locally in your browser.",
   "tools/username-generator":
