@@ -24,21 +24,35 @@ cpSync("favicon.ico", "dist/favicon.ico");
 mkdirSync("dist/assets/share", { recursive: true });
 
 function page(path, title, content, metadata) {
-  const base = path ? "../".repeat(path.split("/").length) : "./";
+  // Pages serves the error document at the missing URL, at any depth.
+  const missing = path === "404.html";
+  const base = missing
+    ? "/"
+    : path
+      ? "../".repeat(path.split("/").length)
+      : "./";
   const html = layout
     .replace(
       "{{title}}",
       title ? escape(title) + " · docs.colfer.net" : "docs.colfer.net",
     )
-    .replace("{{preview}}", () => preview(path, title, metadata))
+    .replace("{{preview}}", () =>
+      missing
+        ? '<meta name="robots" content="noindex">'
+        : preview(path, title, metadata),
+    )
     .replace("{{main}}", () => content)
     .replace(/(href|src)="\/([^"]*)"/g, (_, attr, url) => {
       links.add(url.split("#")[0]);
       return attr + '="' + base + url + '"';
     });
-  mkdirSync("dist/" + path, { recursive: true });
-  writeFileSync("dist/" + path + "/index.html", html);
+  if (!missing) mkdirSync("dist/" + path, { recursive: true });
+  writeFileSync(
+    missing ? "dist/404.html" : "dist/" + path + "/index.html",
+    html,
+  );
 }
+page("404.html", "Page not found", read("404.html"));
 const docs = read("docs.html"),
   tools = read("tools.html");
 page("", "", "" + read("home.html") + docs + tools);

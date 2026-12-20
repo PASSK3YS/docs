@@ -352,6 +352,51 @@ button:focus-visible {
   margin-bottom: 18px;
   text-decoration: none;
 }
+.not-found {
+  text-align: center;
+  padding: clamp(3rem, 9vh, 8rem) 5%;
+}
+.error-code {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.07em;
+  font-size: clamp(90px, 16vw, 144px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--link);
+  margin-bottom: 24px;
+}
+.error-code img {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 22%;
+}
+.not-found p {
+  max-width: 44ch;
+  margin: 14px auto 26px;
+  font-size: 18px;
+}
+.not-found .return-home {
+  display: inline-block;
+  padding: 12px 22px;
+  background: var(--link);
+  color: var(--paper);
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.not-found .return-home:hover {
+  text-decoration: underline;
+}
+.not-found nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-top: 30px;
+  text-underline-offset: 4px;
+}
 .resource h1,
 .reading h1 {
   font-size: clamp(32px, 4vw, 46px);
