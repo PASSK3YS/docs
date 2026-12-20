@@ -1,0 +1,68 @@
+<link rel="stylesheet" href="/assets/metadata.css" />
+<section id="cleaner" aria-label="Image metadata remover">
+  <p>
+    Remove embedded details like GPS coordinates, camera settings, dates and
+    author names.
+  </p>
+  <p class="local">
+    <strong>Everything runs locally on your device.</strong> Your images are
+    never uploaded.
+  </p>
+  <div class="format">
+    <label for="output-format">Save copies as</label>
+    <select id="output-format">
+      <option value="auto">Keep JPEG, otherwise PNG</option>
+      <option value="png">PNG for all images</option>
+    </select>
+  </div>
+  <input
+    id="images"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    multiple
+    hidden
+  />
+  <button type="button" id="drop">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="4" y="5" width="40" height="38" rx="7" />
+      <circle cx="31" cy="16" r="4" />
+      <path d="M5 35L17 22L28 33L35 26L43 34" />
+    </svg>
+    <strong>Choose images</strong>
+    <span>or drop up to 10 here</span>
+    <small>Still JPEG, PNG or WebP · 25 MB each</small>
+  </button>
+  <div class="summary">
+    <strong id="progress" role="status"></strong>
+    <button id="clear-images" hidden>Clear all</button>
+  </div>
+  <ul id="copies"></ul>
+  <details>
+    <summary>What changes in the copy?</summary>
+    <p>
+      The tool rebuilds each image from its pixels with a new filename. It
+      leaves out original EXIF, IPTC, XMP and comments. Your original files stay
+      untouched.
+    </p>
+    <p>
+      JPEG compression can slightly change detail. Choose PNG to avoid further
+      compression loss. Files may get larger, and colours can change when
+      profiles are converted. The browser may add standard information such as
+      resolution.
+    </p>
+    <p>
+      Check the picture itself before sharing. Faces, visible addresses and
+      watermarks remain. Animated images, PDFs and other documents are
+      unsupported.
+    </p>
+  </details>
+</section>
+<script defer src="/assets/metadata.js"></script>

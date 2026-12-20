@@ -7,7 +7,7 @@ const summaries = {
   "": "Browse Kieran’s privacy guides, browser tools and software recommendations for Standard Notes, Proton Mail and Discord.",
   docs: "Find step-by-step guides, templates and filters for Standard Notes, Proton Mail and Discord.",
   tools:
-    "Explore Standard Notes themes, generate usernames or volunteer with Tor Snowflake.",
+    "Remove image metadata, explore Standard Notes themes, generate usernames or volunteer with Tor Snowflake.",
   "docs/standard-notes":
     "Learn how to use the Authenticator editor, add images to Listed posts, share a subscription and customise Standard Notes.",
   "docs/proton-mail":
@@ -20,6 +20,8 @@ const summaries = {
     "Preview custom Standard Notes themes and copy the installation link for your favourite.",
   "tools/standard-notes-theme-builder":
     "Build a Standard Notes theme with custom colours and typography, check contrast, save your project and export CSS.",
+  "tools/metadata-remover":
+    "Remove embedded location, camera and author data from JPEG, PNG and WebP images locally in your browser.",
   "tools/username-generator":
     "Generate 12 random username ideas at a time with optional keywords, numbers and symbols. Everything runs in your browser.",
   "tools/snowflake":
