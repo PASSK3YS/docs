@@ -1,0 +1,413 @@
+function initBuilder(themes, app) {
+  const el = (id) => document.getElementById(id);
+  const source = document.querySelector(".theme-export textarea");
+  const message = el("studio-message"),
+    status = el("export-status");
+  const fields = {
+    bg: "Editor",
+    side: "Sidebar",
+    fg: "Headings",
+    body: "Body text",
+    tone: "Accent",
+    line: "Borders",
+    sel: "Selected row",
+    muted: "Subtle text",
+    success: "Success",
+    warning: "Warning",
+    danger: "Danger",
+  };
+  const fonts = {
+    System: "system-ui, sans-serif",
+    Humanist: '"Trebuchet MS", sans-serif',
+    Serif: "Georgia, serif",
+    Monospace: 'ui-monospace, "Courier New", monospace',
+  };
+  const defaults = { font: "System", size: 14, leading: 1.65, radius: 5 };
+  const units = { size: "px", leading: "", radius: "px" };
+  const controls = {};
+  const undo = [],
+    redo = [];
+  const channels = (hex) =>
+    hex
+      .slice(1)
+      .match(/../g)
+      .map((x) => parseInt(x, 16));
+  const mix = (a, b, f) =>
+    "#" +
+    channels(a)
+      .map((x, i) =>
+        Math.round(x * (1 - f) + channels(b)[i] * f)
+          .toString(16)
+          .padStart(2, "0"),
+      )
+      .join("");
+  function luminance(hex) {
+    const [r, g, b] = channels(hex)
+      .map((x) => x / 255)
+      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function ratio(a, b) {
+    const [lo, hi] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  const ink = (bg) => (luminance(bg) > 0.17913 ? "#000000" : "#ffffff");
+  function palette(name) {
+    const t = themes.find((t) => t.name === name);
+    const c = {};
+    for (const key of ["bg", "side", "fg", "body", "tone", "line"]) {
+      c[key] =
+        t[key].length === 4 ? t[key].replace(/[a-f0-9]/gi, "$&$&") : t[key];
+    }
+    const dark = luminance(c.bg) < 0.18;
+    return {
+      ...c,
+      sel: mix(c.side, c.tone, 0.15),
+      muted: mix(c.bg, c.body, 0.78),
+      success: dark ? "#73dbab" : "#15754e",
+      warning: dark ? "#ffc071" : "#995304",
+      danger: dark ? "#ff8787" : "#b3263b",
+    };
+  }
+  const initial = (preset) => ({
+    version: 1,
+    name: "My theme",
+    preset,
+    ...defaults,
+    ...palette(preset),
+  });
+  let state = initial("Dark Mint"),
+    compare = false,
+    lastKey = null;
+  function slug() {
+    return (
+      state.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "my-theme"
+    );
+  }
+  function stylesheet(s) {
+    const { bg, side, fg, body, tone, line, sel, muted } = s;
+    const v = {
+      "theme-type": luminance(bg) < 0.18 ? "dark" : "light",
+      "theme-name": slug(),
+      "background-color": bg,
+      "foreground-color": fg,
+      "border-color": line,
+      "shadow-color": line,
+      "secondary-background-color": side,
+      "secondary-foreground-color": fg,
+      "secondary-border-color": line,
+      "contrast-background-color": sel,
+      "contrast-foreground-color": fg,
+      "contrast-border-color": line,
+      "secondary-contrast-background-color": sel,
+      "secondary-contrast-foreground-color": fg,
+      "secondary-contrast-border-color": line,
+      "editor-background-color": bg,
+      "editor-foreground-color": body,
+      "paragraph-text-color": body,
+      "editor-font-family": fonts[s.font],
+      "general-border-radius": s.radius + "px",
+      "info-backdrop-color": sel,
+      "input-border-color": line,
+      "input-placeholder-color": muted,
+      "scrollbar-thumb-color": muted,
+      "passive-color-0": muted,
+      "passive-color-1": muted,
+      "passive-color-2": tone,
+      "passive-color-3": line,
+      "passive-color-4": sel,
+      "passive-color-5": bg,
+    };
+    for (const [role, color] of Object.entries({
+      neutral: body,
+      info: tone,
+      success: s.success,
+      warning: s.warning,
+      danger: s.danger,
+    })) {
+      v[role + "-color"] = color;
+      v[role + "-contrast-color"] = ink(color);
+    }
+    return [
+      ":root {",
+      ...Object.entries(v).map(
+        ([k, value]) => "  --sn-stylekit-" + k + ": " + value + ";",
+      ),
+      "  --navigation-item-selected-background-color: " + sel + ";",
+      "}",
+      "",
+      "#blocks-editor, #plain-editor, textarea#note-text-editor {",
+      "  font-family: var(--sn-stylekit-editor-font-family);",
+      "  font-size: " + s.size + "px;",
+      "  line-height: " + s.leading + ";",
+      "}",
+      "",
+    ].join("\n");
+  }
+
+  // Store only validated design settings, never note text or executable CSS.
+  function parseProject(text) {
+    const data = JSON.parse(text);
+    if (
+      data?.version !== 1 ||
+      !themes.some((t) => t.name === data.preset) ||
+      typeof data.name !== "string" ||
+      data.name.length > 64
+    )
+      throw Error();
+    if (typeof data.font !== "string" || !Object.hasOwn(fonts, data.font))
+      throw Error();
+    const clean = {
+      version: 1,
+      name: data.name,
+      preset: data.preset,
+      font: data.font,
+    };
+    for (const key of Object.keys(fields)) {
+      if (typeof data[key] !== "string" || !/^#[0-9a-f]{6}$/i.test(data[key]))
+        throw Error();
+      clean[key] = data[key];
+    }
+    for (const key of Object.keys(units)) {
+      const n = data[key],
+        field = el(key).cloneNode();
+      field.value = n;
+      if (
+        !Number.isFinite(n) ||
+        field.valueAsNumber !== n ||
+        !field.validity.valid
+      )
+        throw Error();
+      clean[key] = n;
+    }
+    return clean;
+  }
+
+  function change(patch, key = null) {
+    const next = { ...state, ...patch };
+    if (key === null || key !== lastKey) {
+      undo.push(state);
+      if (undo.length > 100) undo.shift();
+    }
+    lastKey = key;
+    redo.length = 0;
+    state = next;
+    compare = false;
+    render();
+  }
+  function travel(from, to) {
+    if (!from.length) return;
+    to.push(state);
+    state = from.pop();
+    lastKey = null;
+    compare = false;
+    render();
+  }
+  el("undo").onclick = () => travel(undo, redo);
+  el("redo").onclick = () => travel(redo, undo);
+  el("studio").addEventListener("focusout", () => (lastKey = null));
+  el("studio").addEventListener("change", () => (lastKey = null));
+  for (const t of themes) el("preset").add(new Option(t.name, t.name));
+  el("preset").onchange = (e) =>
+    change({ preset: e.target.value, ...palette(e.target.value) });
+  el("theme-name").oninput = (e) => change({ name: e.target.value }, "name");
+  el("reset-palette").onclick = () => change(palette(state.preset));
+  el("generate").onclick = () => {
+    const { tone } = state,
+      dark = luminance(state.bg) < 0.18;
+    const base = dark ? "#080912" : "#ffffff",
+      text = dark ? "#ffffff" : "#10111b";
+    change({
+      bg: mix(base, tone, 0.07),
+      side: mix(base, tone, 0.14),
+      sel: mix(base, tone, 0.26),
+      line: mix(base, tone, 0.36),
+      fg: mix(text, tone, 0.13),
+      body: mix(text, tone, 0.24),
+      muted: mix(text, tone, 0.49),
+    });
+  };
+  for (const [key, label] of Object.entries(fields)) {
+    const row = document.createElement("div"),
+      paint = document.createElement("span");
+    row.className = "swatch";
+    paint.className = "paint";
+    const picker = document.createElement("input"),
+      hex = document.createElement("input");
+    picker.type = "color";
+    picker.setAttribute("aria-label", label + " colour");
+    hex.type = "text";
+    hex.required = true;
+    hex.pattern = "#?[a-fA-F0-9]{6}";
+    hex.maxLength = 7;
+    hex.setAttribute("aria-label", label + " hex value");
+    hex.spellcheck = false;
+    hex.title = "Enter six hex digits, for example #123abc";
+    picker.oninput = () => change({ [key]: picker.value }, key);
+    hex.oninput = () => {
+      if (!hex.validity.valid) {
+        message.textContent =
+          "Enter six hex digits for " + label.toLowerCase() + ".";
+        return;
+      }
+      change({ [key]: "#" + hex.value.replace("#", "").toLowerCase() }, key);
+    };
+    controls[key] = { picker, hex };
+    paint.append(picker, hex);
+    row.append(label, paint);
+    el(
+      ["sel", "muted", "success", "warning", "danger"].includes(key)
+        ? "extra"
+        : "palette",
+    ).append(row);
+  }
+  for (const name of Object.keys(fonts)) el("font").add(new Option(name, name));
+  el("font").onchange = (e) => change({ font: e.target.value });
+  for (const key of Object.keys(units))
+    el(key).oninput = (e) => change({ [key]: e.target.valueAsNumber }, key);
+  const checks = [
+    ["Body", "body", "bg"],
+    ["Heading", "fg", "bg"],
+    ["Sidebar", "fg", "side"],
+    ["Selection", "fg", "sel"],
+    ["Accent", "tone", "bg"],
+    ["Subtle text", "muted", "bg"],
+  ];
+  const audits = checks.map(([label, fg, bg]) => {
+    const row = document.createElement("div"),
+      value = document.createElement("span"),
+      fix = document.createElement("button");
+    row.className = "audit-row";
+    fix.textContent = "Fix";
+    fix.setAttribute("aria-label", "Fix " + label.toLowerCase() + " contrast");
+    fix.onclick = () => {
+      const target = ink(state[bg]);
+      for (let i = 1; i <= 100; i++) {
+        const color = mix(state[fg], target, i / 100);
+        if (ratio(color, state[bg]) >= 4.5) {
+          change({ [fg]: color });
+          break;
+        }
+      }
+    };
+    row.append(label, value, fix);
+    el("audit").append(row);
+    return () => {
+      const r = ratio(state[fg], state[bg]);
+      value.textContent =
+        (Math.floor(r * 100) / 100).toFixed(2) +
+        ":1 " +
+        (r >= 4.5 ? "✓" : "Low");
+      fix.hidden = r >= 4.5;
+    };
+  });
+  function showPreview() {
+    el("compare-note").hidden = !compare;
+    const s = compare ? initial(state.preset) : state;
+    for (const key of Object.keys(fields))
+      app.style.setProperty("--" + key, s[key]);
+    app.style.setProperty("--editor-font", fonts[s.font]);
+    app.style.setProperty("--on-tone", ink(s.tone));
+    for (const key of Object.keys(units))
+      app.style.setProperty(
+        "--" + (key === "size" ? "editor-size" : key),
+        s[key] + units[key],
+      );
+    for (const badge of el("samples").children) {
+      const color = s[badge.dataset.sample];
+      Object.assign(badge.style, {
+        backgroundColor: color,
+        color: ink(color),
+        borderRadius: s.radius + "px",
+      });
+    }
+    el("compare").setAttribute("aria-pressed", String(compare));
+    el("compare").textContent = compare ? "Show custom" : "Show original";
+    document.querySelector(".stage-bar h2").textContent = compare
+      ? state.preset + " · Original"
+      : "Live preview";
+  }
+  el("compare").onclick = () => {
+    compare = !compare;
+    showPreview();
+  };
+  el("compact").onclick = () => {
+    const phone = el("snKC").classList.toggle("phone");
+    el("compact").setAttribute("aria-pressed", String(phone));
+    el("compact").textContent = phone ? "Full width" : "Phone view";
+  };
+  function render() {
+    for (const [key, { picker, hex }] of Object.entries(controls)) {
+      picker.value = state[key];
+      if (document.activeElement !== hex || lastKey !== key)
+        hex.value = state[key];
+    }
+    if (el("theme-name").value !== state.name)
+      el("theme-name").value = state.name;
+    el("preset").value = state.preset;
+    el("font").value = state.font;
+    for (const key of Object.keys(units)) {
+      el(key).value = state[key];
+      document.querySelector('#studio output[for="' + key + '"]').textContent =
+        state[key] + units[key];
+    }
+    el("undo").disabled = !undo.length;
+    el("redo").disabled = !redo.length;
+    audits.forEach((update) => update());
+    showPreview();
+    source.value = stylesheet(state);
+    message.textContent = status.textContent = "";
+  }
+  function valid() {
+    const input = document.querySelector("#studio .paint input:invalid");
+    if (!input) return true;
+    input.closest("details").open = true;
+    input.reportValidity();
+    return false;
+  }
+  function download(ext, data, type) {
+    if (!valid()) return;
+    const link = document.createElement("a");
+    link.download = slug() + ext;
+    link.href = URL.createObjectURL(new Blob([data], { type }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+  el("save-project").onclick = () =>
+    download(".json", JSON.stringify(state, null, 2), "application/json");
+  el("load-project").onclick = () => el("project-file").click();
+  el("project-file").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    try {
+      if (file.size > 32768) throw Error();
+      change(parseProject(await file.text()));
+      message.textContent =
+        "Project opened. Undo restores your previous theme.";
+    } catch {
+      message.textContent =
+        "Could not open this project. Choose a JSON file saved by this builder.";
+    }
+  };
+  document.querySelector(".theme-export .download").onclick = () =>
+    download(".css", source.value, "text/css");
+  el("copy-css").onclick = async () => {
+    if (!valid()) return;
+    const css = source.value;
+    try {
+      await navigator.clipboard.writeText(css);
+      if (css === source.value) status.textContent = "CSS copied.";
+    } catch {
+      source.closest("details").open = true;
+      source.focus();
+      source.select();
+      status.textContent = "CSS selected. Copy it manually.";
+    }
+  };
+  render();
+}

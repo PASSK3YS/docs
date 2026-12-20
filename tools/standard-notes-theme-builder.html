@@ -1,142 +1,78 @@
 <style>
 {{preview-css}}
-#studio {margin-block:24px;display:grid;gap:18px}
-#studio .fields, #studio .swatches {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
-#studio label,#studio .swatch {display:grid;gap:6px;font-weight:600;min-width:0}
-#studio :is(select,input,button), .theme-export :is(button,textarea) {
-  min-width:0;border-radius:8px;padding:10px 12px;color:var(--ink);background:var(--band);border:1px solid var(--line);font:inherit
-}
-#studio .paint {display:flex;align-items:center;background:var(--band);border-radius:9px;border:1px solid var(--line);padding:5px}
-#studio .paint input {background:none;border:0;padding:4px}
-#studio input[type=color] {width:50px;height:44px;cursor:pointer;flex:none}
-#studio input[type=text] {width:100%}
-#studio .paint input[type=text] {font:16px monospace;text-transform:uppercase}
-#studio .paint:has(:invalid){border-color:light-dark(#ae281b,#ffa395)}
-#studio button {align-self:end}
-#studio button:hover,.theme-export button:hover{border-color:var(--link)}
-#studio .fields {grid-template-columns:1fr 1fr auto}
-#studio .swatches {grid-template-columns:repeat(3,minmax(0,1fr))}
-.builder-bar,.theme-export {display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:24px 0 14px}
-.builder-bar h2 {font-size:24px}
-.builder-bar span {color:var(--sub);font-size:15px}
-.theme-export {justify-content:flex-start}
-.theme-export .download {background:var(--link);color:var(--paper);font-weight:600}
-.theme-export details {width:100%;margin-top:8px}
-.theme-export summary {cursor:pointer;color:var(--link)}
-.theme-export textarea {width:100%;height:240px;margin-top:12px;white-space:pre;font:14px/1.6 monospace}
-@media(max-width:780px){#studio .fields,#studio .swatches {grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:445px){#studio .fields,#studio .swatches {grid-template-columns:1fr}#studio .swatch{display:flex;align-items:center;justify-content:space-between}#studio .paint{width:156px}}
 </style>
-<p>Start with a palette from the <a href="/tools/standard-notes-themes/">theme gallery</a>. Pick colours or enter six-digit hex values. Changes stay in this tab until you reload.</p>
+<link rel="stylesheet" href="/assets/builder.css">
 <div id="studio">
-  <div class="fields">
-    <label>Starting palette<select id="preset"></select></label>
+  <p>Start with a <a href="/tools/standard-notes-themes/">gallery palette</a> or open a saved project. Your work stays in this tab. Save a project before you leave to edit it again.</p>
+  <div class="workbar">
     <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
-    <button id="reset-palette" type="button">Reset colours</button>
+    <label>Starting palette<select id="preset"></select></label>
+    <div class="actions">
+      <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+      <button id="load-project">Open project</button>
+      <input type="file" id="project-file" accept=".json,application/json" hidden>
+      <button id="save-project">Save project</button>
+    </div>
   </div>
-  <div class="swatches"></div>
+  <div role="status" id="studio-message"></div>
+  <div class="workspace">
+    <div class="settings">
+      <details open>
+        <summary>Palette</summary>
+        <div id="palette" class="swatches"></div>
+        <div class="actions">
+          <button id="reset-palette">Reset colours</button>
+          <button id="generate">Build from accent</button>
+        </div>
+        <p>Build from accent creates a matching palette using your accent and current light or dark background.</p>
+      </details>
+      <details>
+        <summary>Selection &amp; status colours</summary>
+        <div class="swatches" id="extra"></div>
+      </details>
+      <details>
+        <summary>Typography &amp; shape</summary>
+        <label>Editor font<select id="font"></select></label>
+        <label>Text size <output for="size"></output><input type="range" id="size" min="12" max="24"></label>
+        <label>Line height <output for="leading"></output><input type="range" id="leading" min="1.2" max="2.2" step="0.05"></label>
+        <label>Corner radius <output for="radius"></output><input type="range" id="radius" min="0" max="18"></label>
+      </details>
+      <details open>
+        <summary>Text contrast</summary>
+        <div id="audit"></div>
+        <p>Checks normal text against a 4.5:1 contrast target. Fix adjusts the foreground towards black or white.</p>
+      </details>
+    </div>
+    <div class="stage">
+      <div class="stage-bar">
+        <h2>Live preview</h2>
+        <div class="actions">
+          <button id="compare" aria-pressed="false">Show original</button>
+          <button id="compact" aria-pressed="false">Phone view</button>
+        </div>
+      </div>
+      <div id="snKC">{{preview-html}}</div>
+      <div id="samples" aria-label="Status colours">
+        <span data-sample="tone">Info</span><span data-sample="success">Success</span>
+        <span data-sample="warning">Warning</span><span data-sample="danger">Danger</span>
+      </div>
+      <div class="theme-export">
+        <p id="compare-note" hidden>Showing the original palette. Exports still use your custom settings.</p>
+        <div class="actions">
+          <button type="button" class="download">Download CSS</button>
+          <button type="button" id="copy-css">Copy CSS</button>
+          <span role="status" id="export-status"></span>
+        </div>
+        <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
+        <p>Save project downloads editable settings as JSON. Download CSS exports your customised stylesheet for a <a href="/docs/standard-notes-theme-template/">Standard Notes theme project</a>. Gallery effects and sample notes are excluded. Typography support varies by editor.</p>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="builder-bar"><h2>Live preview</h2><span id="contrast" aria-live="polite"></span></div>
-<div id="snKC">{{preview-html}}</div>
-<div class="theme-export">
-  <button type="button" class="download">Download CSS</button>
-  <button type="button" id="copy-css">Copy CSS</button>
-  <span role="status" id="export-status"></span>
-  <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>
-</div>
-<p>Use this stylesheet in a Standard Notes theme project. It contains the palette and StyleKit variables, not an install link or special visual effects. <a href="/docs/standard-notes-theme-template/">See the CSS template</a>.</p>
+<script src="/assets/builder.js"></script>
 <script>
 (()=>{
 {{preview-js}}
-const studio=document.getElementById("studio");
-const preset=studio.querySelector("#preset");
-const themeName=studio.querySelector("#theme-name");
-const panel=document.querySelector(".theme-export");
-const source=panel.querySelector("textarea");
-const status=panel.querySelector("[role=status]");
-const fields={bg:"Editor",side:"Sidebar",fg:"Headings",body:"Body text",tone:"Accent",line:"Borders"};
-const colors={};
-const controls={};
-for(const theme of themes)preset.add(new Option(theme.name,theme.name));
-
-function luminance(hex){
-  const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(n=>n<=0.04045?n/12.92:((n+0.055)/1.055)**2.4);
-  return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
-}
-function slug(){
-  return themeName.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"my-theme";
-}
-function render(){
-  const {bg,side,fg,body,tone,line}=colors;
-  for(const [key,value] of Object.entries(colors))app.style.setProperty("--"+key,value);
-  const dark=luminance(bg)<0.18;
-  const [lo,hi]=[luminance(bg),luminance(body)].sort((a,b)=>a-b);
-  const ratio=(hi+0.05)/(lo+0.05);
-  document.getElementById("contrast").textContent=(dark?"Dark":"Light")+" · Body text contrast "+ratio.toFixed(2)+":1"+(ratio<4.5?" · Low contrast":"");
-  const selected="color-mix(in srgb, "+tone+" 15%, "+side+")";
-  const variables={
-    "theme-type":dark?"dark":"light","theme-name":slug(),
-    "background-color":bg,"foreground-color":fg,"border-color":line,"shadow-color":line,
-    "secondary-background-color":side,"secondary-foreground-color":fg,"secondary-border-color":line,
-    "contrast-background-color":selected,"contrast-foreground-color":fg,"contrast-border-color":line,
-    "editor-background-color":bg,"editor-foreground-color":body,"paragraph-text-color":body,
-    "info-color":tone,"info-contrast-color":luminance(tone)>0.18?"#000000":"#ffffff",
-    "info-backdrop-color":selected,"input-border-color":line,"scrollbar-thumb-color":line,
-    "passive-color-0":body,"passive-color-1":body,"passive-color-3":line,"passive-color-4":selected,"passive-color-5":bg
-  };
-  source.value=[":root {",...Object.entries(variables).map(([k,v])=>"  --sn-stylekit-"+k+": "+v+";"),"  --navigation-item-selected-background-color: "+selected+";","}",""].join("\n");
-  status.textContent="";
-}
-for(const [key,label] of Object.entries(fields)){
-  const row=document.createElement("div");
-  row.className="swatch";
-  const paint=document.createElement("span");
-  paint.className="paint";
-  const picker=document.createElement("input"),hex=document.createElement("input");
-  picker.type="color";picker.setAttribute("aria-label",label+" colour");
-  hex.type="text";hex.required=true;hex.pattern="#?[a-fA-F0-9]{6}";hex.maxLength=7;
-  hex.setAttribute("aria-label",label+" hex value");hex.spellcheck=false;
-  picker.oninput=()=>{colors[key]=hex.value=picker.value;render()};
-  hex.title="Enter six hex digits, for example #123abc";
-  hex.oninput=()=>{
-    if(!hex.validity.valid){status.textContent="Enter six hex digits for "+label.toLowerCase()+".";return}
-    colors[key]=picker.value="#"+hex.value.replace("#","").toLowerCase();
-    render()
-  };
-  controls[key]={picker,hex};
-  paint.append(picker,hex);row.append(label,paint);studio.querySelector(".swatches").append(row);
-}
-function resetPalette(){
- const theme=themes[preset.selectedIndex];
- for(const [key,{picker,hex}] of Object.entries(controls)){
-  const value=theme[key];
-  colors[key]=picker.value=hex.value=value.length===4?value.replace(/[a-f0-9]/gi,"$&$&"):value;
- }
- render();
-}
-function valid(){
- const invalid=studio.querySelector(":invalid");
- if(invalid){invalid.reportValidity();return false}
- return true;
-}
-preset.onchange=resetPalette;
-studio.querySelector("#reset-palette").onclick=resetPalette;
-themeName.oninput=render;
-panel.querySelector("#copy-css").onclick=async()=>{
- if(!valid())return;
- const css=source.value;
- try{await navigator.clipboard.writeText(css);if(css===source.value)status.textContent="CSS copied."}
- catch{panel.querySelector("details").open=true;source.focus();source.select();status.textContent="CSS selected. Copy it manually."}
-};
-panel.querySelector(".download").onclick=()=>{
- if(!valid())return;
- const link=document.createElement("a");
- link.download=slug()+".css";
- link.href=URL.createObjectURL(new Blob([source.value],{type:"text/css"}));
- link.click();
- setTimeout(()=>URL.revokeObjectURL(link.href),10000);
-};
-preset.value="Dark Mint";
-resetPalette();
+initBuilder(themes, app);
 })();
 </script>

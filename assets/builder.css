@@ -1,0 +1,270 @@
+#studio {
+  font-size: 16px;
+  --field: color-mix(in srgb, var(--band) 72%, var(--paper));
+}
+#studio
+  :where(
+    .workbar,
+    .actions,
+    .stage-bar,
+    #samples,
+    .swatch,
+    .paint,
+    .audit-row
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#studio .workbar {
+  gap: 14px;
+  margin: 24px 0 10px;
+  align-items: end;
+}
+#studio .workbar label {
+  flex: 1 1 170px;
+}
+#studio label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+#studio
+  :is(.settings, .workbar, .theme-export, .stage-bar)
+  :is(input, button, select, textarea) {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  padding: 9px 12px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+}
+#studio :is(.settings, .workbar) label :is(input, select) {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 400;
+}
+#studio :is(.settings, .workbar, .theme-export, .stage-bar) button {
+  font-size: 15px;
+  font-weight: 500;
+}
+#studio
+  :is(.settings, .workbar, .theme-export, .stage-bar)
+  button:not(:disabled):hover {
+  border-color: var(--link);
+}
+#studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#studio .theme-export .download,
+#studio .stage-bar [aria-pressed="true"] {
+  background: var(--link);
+  color: var(--paper);
+}
+#studio-message:not(:empty) {
+  margin: 12px 0;
+  color: var(--link);
+}
+#studio .workspace {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+#studio .settings {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+#studio .settings details {
+  padding: 0 16px;
+}
+#studio .settings details + details {
+  border-top: 1px solid var(--line);
+}
+#studio .settings summary {
+  padding: 15px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+#studio .settings details[open] {
+  padding-bottom: 16px;
+}
+#studio .settings details[open] summary {
+  color: var(--link);
+}
+#studio .settings label + label {
+  margin-top: 14px;
+}
+#studio .settings output {
+  float: right;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+#studio .settings input[type="range"] {
+  accent-color: var(--link);
+  padding: 0;
+  min-height: 24px;
+}
+#studio .swatch,
+.audit-row {
+  justify-content: space-between;
+  font-size: 15px;
+}
+#studio .paint {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  padding: 2px 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+#studio .paint input {
+  border: 0;
+  padding: 2px;
+  min-height: 36px;
+  background: none;
+}
+#studio .paint input[type="color"] {
+  width: 39px;
+  height: 36px;
+  cursor: pointer;
+}
+#studio .paint input[type="text"] {
+  width: 80px;
+  text-transform: uppercase;
+  font: 15px monospace;
+}
+#studio .paint:has(:invalid) {
+  border-color: light-dark(#ae281b, #ffa395);
+}
+#studio .swatches,
+#studio #audit {
+  display: grid;
+  gap: 8px;
+}
+#studio .settings .actions {
+  margin-top: 14px;
+}
+#studio .settings button {
+  padding: 6px 9px;
+  font-size: 14px;
+}
+#studio :is(.settings, .theme-export) p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 12px 0 0;
+}
+#studio .audit-row span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#studio .audit-row button {
+  min-height: 30px;
+  padding: 3px 8px;
+  color: var(--link);
+}
+#studio .stage {
+  min-width: 0;
+}
+#studio .stage-bar {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+#studio h2 {
+  font-size: 23px;
+}
+#studio #snKC.phone {
+  max-width: 390px;
+  margin: auto;
+}
+#studio #snKC .app textarea {
+  font-family: var(--editor-font);
+  font-size: var(--editor-size);
+  line-height: var(--leading);
+}
+#studio #snKC .app :is(.search, button, .lock) {
+  border-radius: var(--radius);
+}
+#studio #snKC .app :is(.add, .lock) {
+  color: var(--on-tone);
+}
+#studio #snKC .app .results button {
+  border-radius: 0;
+}
+#studio
+  #snKC
+  .app
+  :is(
+    .results small,
+    .results span,
+    input::placeholder,
+    textarea::placeholder
+  ) {
+  color: var(--muted);
+  opacity: 1;
+}
+#studio #snKC .app ::selection {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+#studio #samples {
+  margin: 14px 0 20px;
+}
+#studio #samples span {
+  padding: 3px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#studio .theme-export {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+#studio .theme-export summary {
+  color: var(--link);
+  cursor: pointer;
+  margin: 14px 0;
+}
+#studio .theme-export textarea {
+  width: 100%;
+  min-height: 250px;
+  white-space: pre;
+  font: 14px/1.6 monospace;
+}
+@media (min-width: 1000px) and (min-height: 820px) {
+  #studio .stage {
+    position: sticky;
+    top: 20px;
+  }
+}
+@media (max-width: 999px) {
+  #studio .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #studio .swatches,
+  #studio #audit {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    column-gap: 22px;
+  }
+}
+@media (max-width: 520px) {
+  #studio .workbar label {
+    flex-basis: 100%;
+  }
+  #studio .settings details {
+    padding-inline: 12px;
+  }
+  #studio .actions button {
+    flex-grow: 1;
+  }
+  #studio .stage-bar .actions {
+    width: 100%;
+  }
+}

@@ -19,7 +19,7 @@ const summaries = {
   "tools/standard-notes-themes":
     "Preview custom Standard Notes themes and copy the installation link for your favourite.",
   "tools/standard-notes-theme-builder":
-    "Customise a Standard Notes palette, preview your colours and export the theme as CSS in your browser.",
+    "Build a Standard Notes theme with custom colours and typography, check contrast, save your project and export CSS.",
   "tools/username-generator":
     "Generate 12 random username ideas at a time with optional keywords, numbers and symbols. Everything runs in your browser.",
   "tools/snowflake":
