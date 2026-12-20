@@ -66,6 +66,10 @@ header nav {
   font-size: 15px;
   font-weight: 600;
 }
+:root[data-theme="light"] .mode .sun,
+:root:not([data-theme="light"]) .mode .moon {
+  display: none;
+}
 .mode {
   padding: 9px;
   border: 1px solid var(--line);
