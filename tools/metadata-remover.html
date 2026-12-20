@@ -8,13 +8,6 @@
     <strong>Everything runs locally on your device.</strong> Your images are
     never uploaded.
   </p>
-  <div class="format">
-    <label for="output-format">Save copies as</label>
-    <select id="output-format">
-      <option value="auto">Keep JPEG, otherwise PNG</option>
-      <option value="png">PNG for all images</option>
-    </select>
-  </div>
   <input
     id="images"
     type="file"
@@ -40,6 +33,9 @@
     <span>or drop up to 10 here</span>
     <small>Still JPEG, PNG or WebP · 25 MB each</small>
   </button>
+  <label class="naming"
+    ><input type="checkbox" id="random-names" /> Randomise file names</label
+  >
   <div class="summary">
     <strong id="progress" role="status"></strong>
     <button id="clear-images" hidden>Clear all</button>
@@ -53,10 +49,9 @@
       untouched.
     </p>
     <p>
-      JPEG compression can slightly change detail. Choose PNG to avoid further
-      compression loss. Files may get larger, and colours can change when
-      profiles are converted. The browser may add standard information such as
-      resolution.
+      JPEG and PNG images keep their format. WebP images become PNG files. JPEG
+      compression can slightly change detail. File sizes and colours may change.
+      The browser may add standard information such as resolution.
     </p>
     <p>
       Check the picture itself before sharing. Faces, visible addresses and

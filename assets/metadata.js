@@ -1,8 +1,7 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const input = byId("images"),
-    drop = byId("drop"),
-    format = byId("output-format");
+    drop = byId("drop");
   const list = byId("copies"),
     clear = byId("clear-images"),
     status = byId("progress");
@@ -35,6 +34,22 @@
     return png ? "png" : "webp";
   }
 
+  const randomNames = byId("random-names");
+  function nameCopy(row) {
+    const link = row.querySelector("a");
+    const stem = randomNames.checked
+      ? Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("")
+      : "image-" + link.dataset.number;
+    link.download = stem + link.dataset.extension;
+    link.setAttribute("aria-label", link.textContent + " as " + link.download);
+    row.querySelector(".filename").textContent = link.download;
+  }
+  randomNames.onchange = () => {
+    for (const link of list.querySelectorAll("a")) nameCopy(link.closest("li"));
+  };
+
   async function rebuild(file, row, n) {
     const title = document.createElement("span"),
       note = document.createElement("small");
@@ -65,8 +80,7 @@
       canvas.width = w;
       canvas.height = h;
       canvas.getContext("2d").drawImage(image, 0, 0);
-      const mime =
-        type === "jpeg" && format.value === "auto" ? "image/jpeg" : "image/png";
+      const mime = type === "jpeg" ? "image/jpeg" : "image/png";
       const blob = await new Promise((resolve) =>
         canvas.toBlob(resolve, mime, 0.95),
       );
@@ -74,25 +88,22 @@
         return fail("Could not save a copy. Try a smaller image.");
       const link = document.createElement("a"),
         thumb = document.createElement("img");
-      link.download =
-        "image-" + n + (blob.type === "image/jpeg" ? ".jpg" : ".png");
+      link.dataset.number = n;
+      link.dataset.extension = blob.type === "image/jpeg" ? ".jpg" : ".png";
       link.href = URL.createObjectURL(blob);
-      link.textContent = "Download";
-      link.setAttribute("aria-label", "Download " + link.download);
+      link.textContent =
+        blob.type === "image/jpeg" ? "Download JPEG" : "Download PNG";
+
       thumb.src = link.href;
       thumb.alt = "";
       note.textContent =
-        w +
-        " × " +
-        h +
-        " · " +
-        size(file.size) +
-        " → " +
-        size(blob.size) +
-        " · " +
-        link.download;
+        w + " × " + h + " · " + size(file.size) + " → " + size(blob.size);
+      const filename = document.createElement("small");
+      filename.className = "filename";
+      title.append(filename);
       row.prepend(thumb);
       row.append(link);
+      nameCopy(row);
       return true;
     } catch {
       return fail("Could not read this image. Try another file.");
@@ -115,7 +126,7 @@
       return;
     }
     reset();
-    drop.disabled = format.disabled = true;
+    drop.disabled = true;
     let ready = 0;
     try {
       for (const [index, file] of files.entries()) {
@@ -127,7 +138,7 @@
       }
       status.textContent = ready + " of " + files.length + " ready to download";
     } finally {
-      clear.hidden = drop.disabled = format.disabled = false;
+      clear.hidden = drop.disabled = false;
     }
   }
   clear.onclick = reset;

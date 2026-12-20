@@ -5,7 +5,7 @@
   line-height: 1.55;
   margin: 0 0 16px;
 }
-#cleaner :is(button, select, a) {
+#cleaner :is(button, a) {
   font: inherit;
   cursor: pointer;
   border: 1px solid var(--line);
@@ -16,21 +16,13 @@
   background: var(--band);
   max-width: 100%;
 }
-#cleaner :is(.format, .summary, li) {
+#cleaner :is(.summary, li) {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   justify-content: space-between;
   margin: 16px 0;
-}
-#cleaner .format {
-  margin: 24px 0 16px;
-  font-weight: 600;
-}
-#cleaner select {
-  font-weight: 400;
-  min-width: 0;
 }
 #cleaner #drop {
   width: 100%;
@@ -106,4 +98,20 @@
   background: var(--band);
   border-radius: 0 10px 10px 0;
   color: var(--ink);
+}
+
+#cleaner .naming {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  cursor: pointer;
+  width: fit-content;
+}
+#cleaner .naming input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--link);
+  margin: 0;
 }
