@@ -204,6 +204,7 @@ for (const [name, entries] of categories) {
 }
 for (const [path, title] of Object.entries({
   recommendations: "Recommendations",
+  "tools/image-redactor": "Image Redactor",
   "tools/metadata-remover": "Metadata Remover",
   "tools/username-generator": "Username Generator",
   "tools/standard-notes-themes": "Standard Notes Themes",
