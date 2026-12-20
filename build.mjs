@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { marked } from "marked";
 import { contributorCard } from "./contributors.mjs";
+import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
 const escape = (text) =>
@@ -19,14 +20,16 @@ const back = (url, label) =>
 const links = new Set();
 rmSync("dist", { recursive: true, force: true });
 cpSync("assets", "dist/assets", { recursive: true });
+mkdirSync("dist/assets/share", { recursive: true });
 
-function page(path, title, content) {
+function page(path, title, content, metadata) {
   const base = path ? "../".repeat(path.split("/").length) : "./";
   const html = layout
     .replace(
       "{{title}}",
       title ? escape(title) + " · docs.colfer.net" : "docs.colfer.net",
     )
+    .replace("{{preview}}", () => preview(path, title, metadata))
     .replace("{{main}}", () => content)
     .replace(/(href|src)="\/([^"]*)"/g, (_, attr, url) => {
       links.add(url.split("#")[0]);
@@ -79,7 +82,14 @@ for (const file of readdirSync("guides").filter((f) => f.endsWith(".md"))) {
         escape(field("description")) +
         "</p></li>",
     );
-  articles.push({ path, title, name, body, file });
+  articles.push({
+    path,
+    title,
+    name,
+    body,
+    file,
+    description: field("description"),
+  });
 }
 function sidebar(label, links, kind) {
   return `<details class="rail ${kind}" open>
@@ -88,7 +98,7 @@ function sidebar(label, links, kind) {
 </details>`;
 }
 
-for (const { path, title, name, body, file } of articles) {
+for (const { path, title, name, body, file, description } of articles) {
   const contents = [],
     ids = new Set();
   const html = marked
@@ -128,6 +138,7 @@ for (const { path, title, name, body, file } of articles) {
  ${await contributorCard(file)}
  </article></div>
  <script src="/assets/guide.js" defer></script>`,
+    { category: name, description, article: true },
   );
 }
 
@@ -142,6 +153,7 @@ for (const [name, entries] of categories) {
       '</h1><ul class="guides">' +
       entries.join("") +
       "</ul></article>",
+    { category: name },
   );
 }
 for (const [path, title] of Object.entries({

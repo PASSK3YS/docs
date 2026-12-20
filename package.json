@@ -5,6 +5,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
     "marked": "18.4.2"
   }
 }
