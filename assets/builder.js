@@ -345,41 +345,113 @@ function initBuilder(themes, app) {
   for (const key of Object.keys(units))
     el(key).oninput = (e) => change({ [key]: e.target.valueAsNumber }, key);
   const checks = [
-    ["Body", "body", "bg"],
-    ["Heading", "fg", "bg"],
-    ["Sidebar", "fg", "side"],
-    ["Selection", "fg", "sel"],
-    ["Accent", "tone", "bg"],
-    ["Subtle text", "muted", "bg"],
+    ["Note body", "body", "bg", "Take the early train"],
+    ["Note title", "fg", "bg", "Weekend in Cork"],
+    ["Sidebar text", "fg", "side", "Notes"],
+    ["Selected row", "fg", "sel", "★ Pinned"],
+    ["Accent on editor", "tone", "bg", "# Travel"],
+    ["Subtle text on editor", "muted", "bg", "Edited yesterday"],
+    ["Subtle text on sidebar", "muted", "side", "Archive"],
   ];
-  const audits = checks.map(([label, fg, bg]) => {
+  const target = el("target");
+  const formatRatio = (r) => (Math.floor(r * 100) / 100).toFixed(2) + ":1";
+
+  // A shared colour must work on every surface where we use it.
+  function suggestion(fg, minimum) {
+    const surfaces = checks
+      .filter(([, key]) => key === fg)
+      .map(([, , bg]) => state[bg]);
+    for (let step = 1; step <= 100; step++) {
+      for (const end of ["#ffffff", "#000000"]) {
+        const candidate = mix(state[fg], end, step / 100);
+        if (surfaces.every((bg) => ratio(candidate, bg) >= minimum))
+          return candidate;
+      }
+    }
+  }
+  const audits = checks.map(([label, fg, bg, sample]) => {
     const row = document.createElement("div"),
-      value = document.createElement("span"),
-      fix = document.createElement("button");
+      example = document.createElement("span"),
+      value = document.createElement("strong"),
+      fix = document.createElement("button"),
+      edit = document.createElement("button");
     row.className = "audit-row";
-    fix.textContent = "Fix";
-    fix.setAttribute("aria-label", "Fix " + label.toLowerCase() + " contrast");
-    fix.onclick = () => {
-      const target = ink(state[bg]);
-      for (let i = 1; i <= 100; i++) {
-        const color = mix(state[fg], target, i / 100);
-        if (ratio(color, state[bg]) >= 4.5) {
-          change({ [fg]: color });
-          break;
-        }
+    example.textContent = sample;
+    edit.textContent = "Edit " + fields[bg].toLowerCase();
+    edit.onclick = () => selectColour(bg);
+
+    row.append(label, value, example, fix, edit);
+    el("audit").append(row);
+    return (r, minimum, patch) => {
+      const low = r < minimum;
+      const colour = patch[fg];
+      example.style.color = state[fg];
+      example.style.backgroundColor = state[bg];
+      value.textContent = (low ? "Low · " : "") + formatRatio(r);
+      fix.hidden = !low || !colour;
+      edit.hidden = !low;
+      if (low && colour) {
+        fix.textContent = "Use " + colour;
+        fix.setAttribute(
+          "aria-label",
+          "Use " + colour + " for " + fields[fg].toLowerCase(),
+        );
+        fix.onclick = () => change({ [fg]: colour });
       }
     };
-    row.append(label, value, fix);
-    el("audit").append(row);
-    return () => {
-      const r = ratio(state[fg], state[bg]);
-      value.textContent =
-        (Math.floor(r * 100) / 100).toFixed(2) +
-        ":1 " +
-        (r >= 4.5 ? "✓" : "Low");
-      fix.hidden = r >= 4.5;
-    };
   });
+  function updateContrast() {
+    const minimum = Number(target.value);
+    const ratios = checks.map(([, fg, bg]) => ratio(state[fg], state[bg]));
+    const link = el("pair-link");
+    let weakest = -1;
+    checks.forEach(([, fg, bg], i) => {
+      if (
+        (selected === fg || selected === bg) &&
+        (weakest < 0 || ratios[i] < ratios[weakest])
+      )
+        weakest = i;
+    });
+    link.hidden = weakest < 0;
+    if (weakest >= 0) {
+      const r = ratios[weakest];
+      link.textContent =
+        checks[weakest][0] +
+        " · " +
+        formatRatio(r) +
+        (r < minimum ? " · Low contrast" : " · View contrast");
+    }
+    const low = checks.filter((_, i) => ratios[i] < minimum);
+    const patch = {};
+    for (const [, fg] of low) {
+      if (fg in patch) continue;
+      const colour = suggestion(fg, minimum);
+      if (colour) patch[fg] = colour;
+    }
+    audits.forEach((update, i) => update(ratios[i], minimum, patch));
+    const count = Object.keys(patch).length;
+    const manual = low.some(([, fg]) => !patch[fg]);
+    el("score").textContent = low.length
+      ? low.length +
+        (low.length === 1 ? " text sample falls" : " text samples fall") +
+        " below " +
+        minimum +
+        ":1." +
+        (manual
+          ? " Where no text colour is suggested, try changing the background."
+          : "")
+      : "All sample text meets your " + minimum + ":1 target.";
+    el("improve").hidden = el("fix-info").hidden = !count;
+    el("improve").textContent =
+      "Improve " + count + (count === 1 ? " text colour" : " text colours");
+    el("improve").onclick = () => change(patch);
+  }
+  target.onchange = updateContrast;
+  el("pair-link").onclick = () => {
+    const tab = document.querySelector('[data-panel="access"]');
+    tab.click();
+    tab.focus({ preventScroll: true });
+  };
   function showPreview() {
     el("compare-note").hidden = !compare;
     const s = compare ? initial(state.preset) : state;
@@ -443,11 +515,7 @@ function initBuilder(themes, app) {
     }
     el("undo").disabled = !undo.length;
     el("redo").disabled = !redo.length;
-    audits.forEach((update) => update());
-    const passed = checks.filter(
-      ([, fg, bg]) => ratio(state[fg], state[bg]) >= 4.5,
-    ).length;
-    el("score").textContent = passed + " of " + checks.length + " checks pass";
+    updateContrast();
     showPreview();
     source.value = stylesheet(state);
     message.textContent = status.textContent = "";

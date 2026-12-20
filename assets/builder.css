@@ -253,16 +253,40 @@
   line-height: 1.4;
   margin: 10px 0 0;
 }
-#studio .audit-row {
-  border-bottom: 1px solid var(--line);
-  min-height: 54px;
+#studio #pair-link {
+  width: 100%;
+  font-size: 14px;
+  color: var(--link);
+  padding-inline: 4px;
 }
-#studio .audit-row span {
-  margin-left: auto;
+#studio #access label,
+#studio #improve {
+  margin-top: 12px;
+}
+#studio #score {
+  font-weight: 600;
+  color: var(--ink);
+}
+#studio .audit-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  gap: 6px;
+}
+#studio .audit-row strong {
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
-#studio .audit-row button {
-  color: var(--link);
+#studio .audit-row span {
+  grid-column: 1/-1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+}
+#studio #audit button {
+  font-size: 14px;
+  padding-inline: 5px;
 }
 #studio h2 {
   font-size: 21px;
