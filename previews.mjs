@@ -11,7 +11,7 @@ const summaries = {
   "docs/standard-notes":
     "Learn how to use the Authenticator editor, add images to Listed posts, share a subscription and customise Standard Notes.",
   "docs/proton-mail":
-    "Set up Sieve filters for gaming mail, GitHub notifications, newsletters, receipts and plus addresses in Proton Mail.",
+    "Set up Sieve filters for gaming mail, GitHub notifications, newsletters and receipts in Proton Mail.",
   "docs/discord":
     "Explore moderation patterns for spotting spam, fake support messages and suspicious links in Discord communities.",
   recommendations:
