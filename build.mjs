@@ -20,6 +20,11 @@ const back = (url, label) =>
 const links = new Set();
 rmSync("dist", { recursive: true, force: true });
 cpSync("assets", "dist/assets", { recursive: true });
+// Serve the reader and its WebAssembly binary from the same site.
+const zxing = "node_modules/zxing-wasm/";
+cpSync(zxing + "dist/iife/reader/index.js", "dist/assets/qr-reader.js");
+cpSync(zxing + "dist/reader/zxing_reader.wasm", "dist/assets/zxing_reader.wasm");
+cpSync(zxing + "LICENSE", "dist/assets/zxing-wasm-LICENSE.txt");
 cpSync("favicon.ico", "dist/favicon.ico");
 mkdirSync("dist/assets/share", { recursive: true });
 
@@ -204,6 +209,7 @@ for (const [name, entries] of categories) {
 }
 for (const [path, title] of Object.entries({
   recommendations: "Recommendations",
+  "tools/qr-code-inspector": "QR Code Inspector",
   "tools/image-redactor": "Image Redactor",
   "tools/metadata-remover": "Metadata Remover",
   "tools/username-generator": "Username Generator",

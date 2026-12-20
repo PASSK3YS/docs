@@ -1,0 +1,53 @@
+<link rel="stylesheet" href="/assets/metadata.css" />
+<link rel="stylesheet" href="/assets/qr.css" />
+<section id="cleaner" aria-label="QR code inspector">
+  <p>See what a QR code contains without opening its links.</p>
+  <p class="local">
+    <strong>Everything runs locally on your device.</strong> Your images are
+    never uploaded.
+  </p>
+  <input
+    id="images"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+  />
+  <button type="button" id="drop">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M5 5H19V19H5ZM29 5H43V19H29ZM5 29H19V43H5ZM28 27V35H36V43H43M42 27V31M27 41V43"
+      />
+      <path stroke-width="5" d="M10 12H14M34 12H38M10 36H14" />
+    </svg>
+    <strong>Choose an image</strong>
+    <span>Drop an image or paste a screenshot</span>
+    <small>Still JPEG, PNG or WebP · up to 25 MB</small>
+  </button>
+  <div class="summary">
+    <strong id="scan-status" role="status"></strong>
+    <button id="clear-scan" hidden>Clear</button>
+  </div>
+  <div id="codes"></div>
+  <details>
+    <summary>What does the inspector check?</summary>
+    <p>
+      It reads the text stored in each QR code it finds. For web links, it shows
+      the destination hostname separately. It never visits the site, follows
+      redirects or checks whether a link is safe.
+    </p>
+    <p>
+      QR codes can contain passwords and sign-in details. Only copy information
+      you trust. Clearing the results leaves your clipboard unchanged.
+    </p>
+  </details>
+</section>
+<script defer src="/assets/image-type.js"></script>
+<script defer src="/assets/qr.js"></script>

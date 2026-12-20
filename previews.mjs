@@ -20,6 +20,8 @@ const summaries = {
     "Preview custom Standard Notes themes and copy the installation link for your favourite.",
   "tools/standard-notes-theme-builder":
     "Build a Standard Notes theme with custom colours and typography, check contrast, save your project and export CSS.",
+  "tools/qr-code-inspector":
+    "See what a QR code contains without opening its links.",
   "tools/image-redactor":
     "Cover, blur or pixelate parts of an image.",
   "tools/metadata-remover":

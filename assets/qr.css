@@ -1,0 +1,48 @@
+#codes article {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+#codes h2 {
+  font-size: 20px;
+  margin: 0 0 12px;
+}
+#codes .host {
+  font-size: 18px;
+  color: var(--link);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+#codes textarea {
+  box-sizing: border-box;
+  width: 100%;
+  display: block;
+  resize: vertical;
+  min-height: 88px;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: 16px/1.5 monospace;
+  padding: 12px;
+  margin: 6px 0 12px;
+  overflow-wrap: anywhere;
+}
+#codes button {
+  background: var(--link);
+  color: var(--paper);
+}
+#codes label {
+  display: block;
+  font-size: 15px;
+  color: var(--sub);
+}
+#codes .notice {
+  border-left: 3px solid #e87965;
+  padding-left: 12px;
+}
+#cleaner #scan-status {
+  flex: 1;
+}
