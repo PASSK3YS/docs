@@ -14,7 +14,7 @@ const summaries = {
   "docs/proton-mail":
     "Set up Sieve filters for gaming mail, GitHub notifications, newsletters and receipts in Proton Mail.",
   "docs/discord":
-    "Explore moderation patterns for spotting spam, fake support messages and suspicious links in Discord communities.",
+    "Build a Discord bot on Cloudflare Workers and explore moderation patterns for spotting spam, fake support messages and suspicious links.",
   recommendations:
     "Compare the apps and services I use, with pros and cons for each and no affiliate links.",
   "tools/standard-notes-themes":
