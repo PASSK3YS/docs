@@ -13,6 +13,7 @@ import { changelog } from "./changelog.mjs";
 import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
+const ask = read("ask.html");
 const escape = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const slug = (text) => text.toLowerCase().replaceAll(" ", "-");
@@ -174,6 +175,11 @@ for (const { path, title, name, body, file, description, card } of articles) {
       return `<h${level} id="${id}" tabindex="-1">${heading}</h${level}>`;
     },
   );
+
+  const intro = html.match(/^\s*<p>[\s\S]*?<\/p>/)?.[0] ?? "";
+  const markdown = "# " + title + "\n\n" + body.trim()
+    .replaceAll('{:target="_blank"}', "")
+    .replace(/\]\(\/(?=[^/])/g, "](https://docs.colfer.net/") + "\n";
   const group = articles.filter((a) => a.name === name);
   const index = group.findIndex((a) => a.path === path);
   const pager =
@@ -196,13 +202,14 @@ for (const { path, title, name, body, file, description, card } of articles) {
  ${toc}
  <article class="reading">
  <div class="crumbs"><a href="/docs/">Docs</a> / <a href="/docs/${slug(name)}/">${escape(name)}</a></div>
- <h1>${escape(title)}</h1>${html}
+ <h1>${escape(title)}</h1>${intro}${ask}<textarea id="guide-markdown" hidden readonly>${escape(markdown)}</textarea>${html.slice(intro.length)}
  ${pager}
  ${card}
  </article></div>
  <script src="/assets/guide.js" defer></script>`,
     { category: name, description, article: true },
   );
+  writeFileSync("dist/" + path + "/index.md", markdown);
 }
 
 for (const [name, entries] of categories) {
