@@ -136,8 +136,10 @@
     undo.disabled = busy || !blocks.length;
     redo.disabled = busy || !future.length;
     save.disabled = busy || !blocks.length;
-    zoom.disabled = pan.disabled = get("clear").disabled = busy;
-    result.textContent = saving
+    zoom.disabled = get("clear").disabled = busy;
+    pan.disabled = busy || zoom.value === "1";
+    pan.title = zoom.value === "1" ? "Zoom in to pan" : "";
+    get("count").textContent = saving
       ? "Preparing PNG…"
       : blocks.length +
         " " +
@@ -154,7 +156,7 @@
       : "Drag over each detail you want to hide. Leave a little space around the edges.";
   }
   async function open(files) {
-    if (drop.disabled || image || !files.length) return;
+    if (get("choose").disabled || image || !files.length) return;
     if (files.length !== 1) {
       result.textContent = "Choose one image at a time.";
       return;
@@ -164,7 +166,7 @@
       result.textContent = "Choose an image under 25 MB.";
       return;
     }
-    drop.disabled = true;
+    get("choose").disabled = get("sample").disabled = true;
     result.textContent = "Opening image…";
     let url;
     try {
@@ -189,19 +191,24 @@
       ctx = canvas.getContext("2d");
       image = source;
       paint();
-      drop.hidden = true;
+      get("filename").textContent = file.name;
+      get("dimensions").textContent = w + " × " + h + " px";
+      result.textContent = "";
+      get("start").hidden = true;
       get("editor").hidden = false;
       zoom.value = "1";
       effect = "solid";
       mode(false);
       scale();
       controls();
+      effects[0].focus({ preventScroll: true });
+      get("editor").scrollIntoView?.({ block: "nearest" });
     } catch {
       clearImage();
       result.textContent = "Could not open this image. Try another file.";
     } finally {
       if (url) URL.revokeObjectURL(url);
-      drop.disabled = false;
+      get("choose").disabled = get("sample").disabled = false;
     }
   }
   function clearImage() {
@@ -210,7 +217,9 @@
     canvas.width = canvas.height = 0;
     blocks.length = future.length = 0;
     get("editor").hidden = true;
-    drop.hidden = false;
+    get("start").hidden = false;
+    get("filename").textContent = "";
+    get("dimensions").textContent = "";
     result.textContent = "";
   }
 
@@ -292,6 +301,7 @@
   zoom.onchange = () => {
     scale();
     mode(false);
+    controls();
   };
   window.addEventListener("resize", () => {
     if (drag) finish();
@@ -299,10 +309,11 @@
   });
   get("clear").onclick = () => {
     clearImage();
-    drop.focus();
+    get("choose").focus();
   };
   save.onclick = async () => {
     if (!blocks.length || drag || saving) return;
+    result.textContent = "";
     saving = true;
     controls();
     try {
@@ -325,7 +336,72 @@
     saving = false;
     controls();
   };
-  drop.onclick = () => input.click();
+
+  // Generate a fictional boarding pass locally, then use the same path as an upload.
+  get("sample").onclick = (event) => {
+    event.stopPropagation();
+    const sample = document.createElement("canvas");
+    sample.width = 1200;
+    sample.height = 720;
+    const c = sample.getContext("2d");
+    const background = c.createLinearGradient(0, 0, 1200, 720);
+    background.addColorStop(0, "#d3caff");
+    background.addColorStop(1, "#8581cf");
+    c.fillStyle = background;
+    c.fillRect(0, 0, 1200, 720);
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.roundRect(78, 94, 1044, 532, 26);
+    c.fill();
+    c.clip();
+    c.fillStyle = "#332c67";
+    c.fillRect(78, 94, 1044, 102);
+    function text(value, x, y, size, colour = "#282346", weight = 600) {
+      c.font = weight + " " + size + "px Arial, sans-serif";
+      c.fillStyle = colour;
+      c.fillText(value, x, y);
+    }
+    text("✈   BOARDING PASS", 125, 159, 34, "white");
+    text("SAMPLE", 930, 156, 26, "#dcd5ff");
+    text("DUB", 124, 325, 96);
+    text("→", 415, 320, 86, "#6852bd");
+    text("LHR", 615, 325, 96);
+    text("Dublin", 130, 367, 30, "#675f83", 400);
+    text("London", 620, 367, 30, "#675f83", 400);
+    for (const [label, value, x, y] of [
+      ["PASSENGER", "Alex Morgan", 130, 460],
+      ["BOOKING REF", "XQ8K2P", 480, 460],
+      ["FLIGHT", "AB 123", 130, 565],
+      ["GATE", "B12", 480, 565],
+      ["SEAT", "14A", 695, 565],
+    ]) {
+      text(label, x, y - 40, 21, "#675f83");
+      text(value, x, y, 34);
+    }
+    c.strokeStyle = "#ada7c9";
+    c.setLineDash([10, 10]);
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(884, 196);
+    c.lineTo(884, 626);
+    c.stroke();
+    c.fillStyle = "#292347";
+    for (let y = 238; y < 582; y += 10) c.fillRect(936, y, 135, 2 + (y % 7));
+    get("sample").disabled = true;
+    sample.toBlob((blob) => {
+      get("sample").disabled = get("choose").disabled;
+      if (blob)
+        open([
+          new File([blob], "Sample boarding pass.png", { type: "image/png" }),
+        ]);
+      else
+        result.textContent =
+          "Could not create the sample. Choose an image instead.";
+    }, "image/png");
+  };
+  drop.onclick = () => {
+    if (!get("choose").disabled) input.click();
+  };
   input.onchange = () => {
     open([...input.files]);
     input.value = "";

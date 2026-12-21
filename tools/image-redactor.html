@@ -1,78 +1,195 @@
-<link rel="stylesheet" href="/assets/metadata.css" />
 <link rel="stylesheet" href="/assets/redactor.css" />
 <section id="cleaner" aria-label="Image redactor">
-  <p>Cover, blur or pixelate parts of an image.</p>
-  <p class="local">
-    <strong>Everything runs locally on your device.</strong> Your images are
-    never uploaded.
-  </p>
+  <div class="red-intro">
+    <p>Cover, blur or pixelate parts of an image.</p>
+    <p class="local">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 5-5" /></svg
+      ><span
+        >Everything runs locally on your device. Your images are never
+        uploaded.</span
+      >
+    </p>
+  </div>
   <input
     id="images"
     type="file"
     accept="image/jpeg,image/png,image/webp"
     hidden
   />
-  <button type="button" id="drop">
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect x="4" y="5" width="40" height="38" rx="7" />
-      <circle cx="31" cy="16" r="4" />
-      <path d="M5 35L17 22L28 33L35 26L43 34" />
-    </svg>
-    <strong>Choose an image</strong>
-    <span>or drop one here</span>
-    <small>Still JPEG, PNG or WebP · 25 MB each</small>
-  </button>
+  <div id="start">
+    <div id="drop">
+      <svg class="art" aria-hidden="true" viewBox="0 0 168 110">
+        <defs>
+          <linearGradient id="sunset" x2="0" y2="1">
+            <stop stop-color="#7560dc" />
+            <stop offset=".6" stop-color="#d7abfc" />
+            <stop offset="1" stop-color="#ffd1a1" />
+          </linearGradient>
+          <clipPath id="scene">
+            <rect x="31" y="16" width="108" height="78" rx="10" />
+          </clipPath>
+        </defs>
+        <rect
+          x="28"
+          y="16"
+          width="108"
+          height="78"
+          rx="11"
+          fill="#8374cd"
+          stroke="#c5baff"
+          transform="rotate(-12 82 55)"
+        />
+        <g clip-path="url(#scene)">
+          <rect x="31" y="16" width="108" height="78" fill="url(#sunset)" />
+          <circle cx="106" cy="43" r="13" fill="#ffe0ad" />
+          <path d="M28 66 60 39 88 68 119 48 142 62V98H28" fill="#7461cb" />
+          <path d="M28 77 54 62 82 75 118 58 142 78V98H28" fill="#423a87" />
+          <path d="M28 89 81 78 100 81 145 66V98H28" fill="#25224e" />
+        </g>
+        <rect
+          x="31"
+          y="16"
+          width="108"
+          height="78"
+          rx="10"
+          fill="none"
+          stroke="#e4d9ff"
+          stroke-width="2"
+        />
+        <rect
+          x="70"
+          y="59"
+          width="83"
+          height="22"
+          rx="2"
+          fill="#171522"
+          stroke="#fff"
+          stroke-width="1.5"
+        />
+        <path
+          d="M67 56h6v6h-6zm83 0h6v6h-6zm-83 22h6v6h-6zm83 0h6v6h-6z"
+          fill="#fff"
+        />
+        <path
+          d="m135 73 5 23 5-7 7 10 5-4-7-9 9-2z"
+          fill="#faf8ff"
+          stroke="#262045"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <strong>Drop an image here</strong>
+      <span>JPEG, PNG or WebP · Up to 25 MB</span>
+      <div class="start-buttons">
+        <button id="choose" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+          >Choose an image
+        </button>
+        <button id="sample">Try a sample</button>
+      </div>
+    </div>
+    <div class="examples">
+      <div>
+        <i class="swatch solid" aria-hidden="true"></i>
+        <div>
+          <strong>Solid</strong>
+          <p>Hide sensitive details completely.</p>
+        </div>
+      </div>
+      <div>
+        <i class="swatch blur" aria-hidden="true"></i>
+        <div>
+          <strong>Blur</strong>
+          <p>Soften distracting details.</p>
+        </div>
+      </div>
+      <div>
+        <i class="swatch pixelate" aria-hidden="true"></i>
+        <div>
+          <strong>Pixelate</strong>
+          <p>Break an area into blocks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="editor" hidden>
-    <div class="effects" role="group" aria-label="Redaction style">
-      <button data-effect="solid" aria-pressed="true">Solid</button>
-      <button data-effect="blur" aria-pressed="false">Blur</button>
-      <button data-effect="pixelate" aria-pressed="false">Pixelate</button>
+    <div class="filebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="9" cy="9" r="2" />
+        <path d="m4 18 5-5 3 3 5-6 4 5" />
+      </svg>
+      <strong id="filename"></strong><span id="dimensions"></span>
+      <button id="clear">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 6 12 12M6 18 18 6" /></svg
+        >Clear image
+      </button>
     </div>
-    <div id="adjust" hidden>
-      <label for="strength" id="strength-label">Strength</label>
-      <output for="strength" id="amount"></output>
-      <input type="range" id="strength" min="1" max="10" value="6" />
-      <small id="scope"></small>
+    <div class="settings">
+      <strong>Redaction style</strong>
+      <div class="effects" role="group" aria-label="Redaction style">
+        <button data-effect="solid" aria-pressed="true">
+          <i class="swatch solid" aria-hidden="true"></i>Solid
+        </button>
+        <button data-effect="blur" aria-pressed="false">
+          <i class="swatch blur" aria-hidden="true"></i>Blur
+        </button>
+        <button data-effect="pixelate" aria-pressed="false">
+          <i class="swatch pixelate" aria-hidden="true"></i>Pixelate
+        </button>
+      </div>
+      <div id="adjust" hidden>
+        <label for="strength" id="strength-label">Strength</label>
+        <output for="strength" id="amount"></output>
+        <input type="range" id="strength" min="1" max="10" value="6" />
+        <small id="scope"></small>
+      </div>
+      <p id="warning" hidden>
+        <strong>Use Solid for sensitive details.</strong> Blurred or pixelated
+        content may still be recognisable.
+      </p>
+      <p id="hint"></p>
     </div>
-    <p id="warning" hidden>
-      <strong>Use Solid for sensitive details.</strong> Blurred or pixelated
-      content may still be recognisable.
-    </p>
-    <p id="hint">
-      Drag over each detail you want to hide. Leave a little space around the
-      edges.
-    </p>
-    <div class="bar">
-      <button id="undo">Undo</button>
-      <button id="redo">Redo</button>
-      <label
-        >Zoom
-        <select id="zoom">
-          <option value="1">Fit</option>
-          <option value="2">2×</option>
-          <option value="4">4×</option>
-        </select></label
-      >
-      <button id="pan" aria-pressed="false">Pan</button>
+    <div class="stage">
+      <div class="bar">
+        <button id="undo" title="Undo" aria-label="Undo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 10h10a6 6 0 0 1 0 12h-3M9 5l-5 5 5 5" /></svg
+          ><span>Undo</span>
+        </button>
+        <button id="redo" title="Redo" aria-label="Redo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10H10a6 6 0 0 0 0 12h3M15 5l5 5-5 5" /></svg
+          ><span>Redo</span>
+        </button>
+        <button id="pan" aria-pressed="false">Pan</button>
+        <label
+          ><span>Zoom</span
+          ><select id="zoom" aria-label="Zoom">
+            <option value="1">Fit</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select></label
+        >
+      </div>
+      <div id="viewport">
+        <canvas
+          id="picture"
+          aria-label="Image to redact"
+          aria-describedby="hint"
+        ></canvas>
+      </div>
     </div>
-    <div id="viewport">
-      <canvas
-        id="picture"
-        aria-label="Image to redact"
-        aria-describedby="hint"
-      ></canvas>
-    </div>
-    <div class="bar">
-      <button id="save">Download PNG</button>
-      <button id="clear">Clear image</button>
+    <div class="export">
+      <span id="count" role="status"></span>
+      <button id="save" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+        >Download PNG
+      </button>
     </div>
   </div>
   <p role="status" id="result"></p>
