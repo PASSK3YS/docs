@@ -17,7 +17,8 @@ function history() {
         "--no-merges",
         "--no-show-signature",
         "-20",
-        "--format=%H%x09%ct%x09%s",
+        "--format=%x1e%H%x09%ct%x09%s",
+        "--name-only",
         "HEAD",
         "--",
         "*.html",
@@ -30,20 +31,23 @@ function history() {
       { encoding: "utf8" },
     );
     return log
-      .trimEnd()
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => {
+      .split("\x1e")
+      .slice(1)
+      .map((record) => {
+        const [line, ...files] = record.trimEnd().split("\n");
         const [sha, seconds, ...subject] = line.split("\t");
+        if (!/^[a-f0-9]{40,64}$/.test(sha)) return null;
         const date = new Date(Number(seconds) * 1000)
           .toISOString()
           .slice(0, 10);
         return {
           sha,
+          areas: areasFor(files),
           date,
           title: subject.join(" ").trim() || "Untitled change",
         };
       })
+      .filter(Boolean)
       .sort((a, b) => b.date.localeCompare(a.date));
   } catch (error) {
     if (process.env.GITHUB_ACTIONS) throw error;
@@ -52,24 +56,60 @@ function history() {
   }
 }
 
+const areas = {
+  Tools:
+    /^(tools[./]|assets\/(builder|sieve|metadata|redactor|image-type|qr|tool-filters)\b)/,
+  Docs: /^(docs\.html|guides\/|highlight\.mjs|contributors\.mjs)/,
+  Recommendations: /^recommendations\.html$/,
+};
+
+function areasFor(files) {
+  const matches = Object.keys(areas).filter((area) =>
+    files.some((path) => areas[area].test(path)),
+  );
+  return matches.length ? matches : ["Site"];
+}
+
 export function changelog(escape) {
+  const changes = history();
   const days = new Map();
-  for (const { sha, date, title } of history()) {
+  for (const { sha, date, title, areas } of changes) {
     if (!days.has(date)) days.set(date, []);
-    days
-      .get(date)
-      .push(
-        `<li><a href="${repo}/commit/${sha}" target="_blank" rel="noopener noreferrer"><span>${escape(title)}</span><code>${sha.slice(0, 7)} ↗</code></a></li>`,
-      );
+    const labels = areas
+      .map(
+        (area) =>
+          `<span class="change-label" data-area="${area}">${area}</span>`,
+      )
+      .join("");
+    days.get(date).push(`<li data-areas="${areas.join(" ")}">
+      <a href="${repo}/commit/${sha}" target="_blank" rel="noopener noreferrer">
+        <span class="change-body"><span class="change-labels">${labels}</span><strong>${escape(title)}</strong></span>
+        <span class="change-ref"><code>${sha.slice(0, 7)}</code><span aria-hidden="true">↗</span><span class="change-sr"> on GitHub</span></span>
+      </a>
+    </li>`);
   }
-  return `<h1>Changelog</h1>
-  <p>Recent changes to guides, tools, recommendations and the site. Select a change to see its commit on GitHub.</p>
+  const filters = ["All", ...Object.keys(areas), "Site"]
+    .map((area) => {
+      const count = changes.filter(
+        (c) => area === "All" || c.areas.includes(area),
+      ).length;
+      return count
+        ? `<button type="button" data-filter="${area}" aria-pressed="${area === "All"}">${area} <span>${count}</span></button>`
+        : "";
+    })
+    .join("");
+  return `<div class="change-head">
+    <div><h1>Changelog</h1><p>New tools, guide updates and improvements to docs.colfer.net.</p></div>
+    <a href="${repo}/commits/main/" target="_blank" rel="noopener noreferrer">Full history on GitHub ↗</a>
+  </div>
+  <div class="change-filters" role="group" aria-label="Filter changes by category" hidden>${filters}</div>
+  <div class="change-sr" role="status"></div>
   ${Array.from(
     days,
     ([date, rows]) => `<section>
-    <h2><time datetime="${date}">${dates.format(new Date(date))}</time></h2>
+    <div class="change-date"><h2><time datetime="${date}">${dates.format(new Date(date))}</time></h2></div>
     <ul>${rows.join("\n")}</ul>
   </section>`,
   ).join("\n")}
-  <a href="${repo}/commits/main/" target="_blank" rel="noopener noreferrer">View full history on GitHub ↗</a>`;
+  <script defer src="/assets/changelog.js"></script>`;
 }

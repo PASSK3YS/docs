@@ -848,55 +848,199 @@ button:focus-visible {
   }
 }
 
-.changelog p {
-  max-width: 62ch;
+.change-head,
+.change-filters,
+.change-labels,
+.change-ref {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.change-head {
+  justify-content: space-between;
+  gap: 16px;
+}
+.change-head p {
+  margin-top: 10px;
+  font-size: 18px;
+}
+.change-head a {
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.change-filters {
+  margin-top: 28px;
+}
+.change-filters button {
+  font: inherit;
+  font-weight: 600;
   color: var(--sub);
-  line-height: 1.55;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  padding: 8px 15px;
+  min-height: 44px;
+}
+.change-filters button span {
+  margin-left: 5px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.change-filters button:hover {
+  border-color: var(--link);
+}
+.change-filters [aria-pressed="true"] {
+  background: var(--link);
+  color: var(--paper);
+  border-color: var(--link);
+}
+.change-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .changelog section {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 0 24px;
-  border-top: 1px solid var(--line);
-  margin: 32px 0;
+  grid-template-columns: 205px minmax(0, 1fr);
+  margin-top: 36px;
+}
+.changelog [hidden] {
+  display: none;
 }
 .changelog h2 {
-  font-size: 21px;
-  margin: 18px 0 0;
+  font-size: 20px;
+  position: sticky;
+  top: 20px;
+  padding: 16px 0;
 }
 .changelog ul {
   list-style: none;
-  padding: 0;
+  padding: 0 0 0 32px;
   margin: 0;
+  position: relative;
 }
-.changelog li + li {
-  border-top: 1px solid var(--line);
+.changelog ul::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 26px;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
 }
+.changelog li {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--band) 65%, var(--paper));
+}
+.changelog li:not(:last-child) {
+  margin-bottom: 12px;
+}
+.changelog li::before {
+  content: "";
+  position: absolute;
+  left: -38px;
+  top: 21px;
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: var(--link);
+  box-shadow: 0 0 0 5px var(--paper);
+}
+
 .changelog li a {
   display: flex;
+  gap: 15px;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 6px 24px;
-  padding: 18px 0;
-  color: var(--ink);
+  padding: 15px 20px;
   text-decoration: none;
-  line-height: 1.5;
+  color: var(--ink);
+}
+.changelog li:is(:hover, :focus-within) {
+  border-color: var(--link);
+}
+.change-body {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.changelog li a:is(:hover, :focus-visible) span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.change-body strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.4;
 }
-.changelog code {
-  white-space: nowrap;
+.change-ref {
+  color: var(--sub);
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.change-ref code {
+  font-size: 13px;
+}
+.changelog li a:is(:hover, :focus-visible) .change-ref {
   color: var(--link);
-  font-size: 14px;
 }
-@media (max-width: 760px) {
+.change-label {
+  --tone: var(--link);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 11%, transparent);
+  border-radius: 6px;
+  padding: 1px 9px;
+}
+.change-label[data-area="Docs"] {
+  --tone: light-dark(#195a9a, #85caff);
+}
+.change-label[data-area="Tools"] {
+  --tone: light-dark(#924018, #ffb18b);
+}
+.change-label[data-area="Recommendations"] {
+  --tone: light-dark(#036449, #74e1bd);
+}
+@media (max-width: 800px) {
   .changelog section {
     grid-template-columns: minmax(0, 1fr);
+    margin-top: 18px;
+  }
+  .changelog ul {
+    padding-left: 21px;
+  }
+  .changelog li::before {
+    left: -27px;
+  }
+  .changelog h2 {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .change-filters {
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .change-filters button {
+    padding: 6px 11px;
+    font-size: 15px;
+  }
+  .change-head p {
+    font-size: 16px;
   }
   .changelog li a {
+    padding: 14px;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .change-body strong {
+    font-size: 16px;
+  }
+  .change-ref code {
+    font-size: 12px;
   }
 }
