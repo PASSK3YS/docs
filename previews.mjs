@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 const origin = "https://docs.colfer.net";
 const summaries = {
   "": "Browse Kieran’s privacy guides, browser tools and software recommendations for Standard Notes, Proton Mail and Discord.",
+  changelog: "Follow recent additions and improvements to the guides, tools and recommendations on docs.colfer.net.",
   docs: "Find step-by-step guides, templates and filters for Standard Notes, Proton Mail and Discord.",
   tools:
     "Search tools for privacy, images, Standard Notes and Proton Mail, or browse everyday utilities.",
@@ -45,6 +46,7 @@ const styles = {
   "Proton Mail": ["mail", "#a98bff"],
   "Standard Notes": ["notes", "#66c9ff"],
   Discord: ["chat", "#949aff"],
+  changelog: ["notes", "#bca4ff"],
   recommendations: ["star", "#6be1c2"],
   tools: ["code", "#ffa88b"],
   "tools/snowflake": ["snow", "#94adff"],

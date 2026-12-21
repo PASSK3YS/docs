@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { renderGuide } from "./highlight.mjs";
 import { contributorCard } from "./contributors.mjs";
+import { changelog } from "./changelog.mjs";
 import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
@@ -134,10 +135,11 @@ const shortDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 const updates = recent.length
-  ? `<section class="block updates"><h2>Recently updated</h2>
+  ? `<section class="block updates"><div class="updates-heading"><h2>Recently updated</h2><a href="/changelog/">View changelog →</a></div>
   ${recent.map((a) => `<a href="/${a.path}/"><span>${escape(a.name)}</span><strong>${escape(a.title)}</strong><time datetime="${a.latest}">${shortDate.format(new Date(a.latest))}</time></a>`).join("")}
   </section>`
   : "";
+page("changelog", "Changelog", `<div class="block changelog">${back("/", "Overview")}${changelog(escape)}</div>`);
 page("", "", read("home.html") + docs + tools + updates);
 
 function sidebar(label, links, kind) {
