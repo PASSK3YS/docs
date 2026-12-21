@@ -30,14 +30,19 @@
       query: "https://www.perplexity.ai/search?q=",
     },
   };
-  const copyLabel = root.querySelector("#copy-prompt span");
+  const promptLabel = root.querySelector("#copy-prompt span");
+  const guideLabel = root.querySelector("#copy-guide span");
+  function resetLabels() {
+    clearTimeout(timer);
+    promptLabel.textContent = "Copy prompt";
+    guideLabel.textContent = "Copy as Markdown";
+  }
   let timer;
   let task = "summary",
     revision = 0;
   function reset() {
     revision++;
-    clearTimeout(timer);
-    copyLabel.textContent = "Copy prompt";
+    resetLabels();
     status.textContent = "";
     manual.hidden = open.hidden = true;
     manual.value = "";
@@ -87,7 +92,7 @@
       request
     );
   }
-  async function copy(text, provider) {
+  async function copy(text, provider, label = promptLabel) {
     if (!text) return;
     const current = ++revision;
     if (!provider || open.href !== providers[provider.dataset.provider].home)
@@ -97,17 +102,16 @@
       if (current !== revision) return;
       status.textContent = "";
       manual.hidden = true;
-      clearTimeout(timer);
-      copyLabel.textContent = "Copied!";
-      timer = setTimeout(() => (copyLabel.textContent = "Copy prompt"), 2500);
+      resetLabels();
+      label.textContent = "Copied!";
+      timer = setTimeout(resetLabels, 2500);
     } catch {
       if (current !== revision) return;
-      clearTimeout(timer);
-      copyLabel.textContent = "Copy prompt";
+      resetLabels();
       status.textContent =
         "Copy the selected text manually." +
         (provider ? " Then open the assistant and paste it." : "");
-      const first = manual.hidden;
+      const first = manual.hidden || manual.value !== text;
       manual.hidden = false;
       manual.value = text;
       if (first) {
@@ -122,6 +126,8 @@
       open.hidden = false;
     }
   }
+  byId("copy-guide").onclick = () =>
+    copy(byId("guide-markdown").value, null, guideLabel);
   byId("copy-prompt").onclick = () => {
     copy(promptText());
   };

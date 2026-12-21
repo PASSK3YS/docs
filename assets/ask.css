@@ -109,10 +109,7 @@
 #ask .ask-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 44px;
-  flex-wrap: wrap;
+  gap: 20px;
 }
 #ask .ask-actions button {
   white-space: nowrap;
@@ -222,6 +219,7 @@
   color: var(--sub);
 }
 #ask-open {
+  margin-left: auto;
   display: inline-block;
   padding: 8px 10px;
   font-size: 14px;
@@ -238,12 +236,30 @@
 :root[data-theme="light"] #ask [data-provider="perplexity"] img {
   filter: brightness(0.55);
 }
+@container (max-width:540px) {
+  #ask .ask-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 6px;
+    justify-items: start;
+  }
+  #ask #copy-guide {
+    grid-column: 1;
+  }
+  #ask-open {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
 @container (max-width:335px) {
+  #ask-open {
+    padding: 8px 5px;
+    font-size: 13px;
+  }
   #ask .ask-actions button {
     font-size: 14px;
     gap: 4px;
   }
-  #ask #copy-prompt svg {
+  #ask .ask-actions svg {
     display: none;
   }
   #ask .providers {
