@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process";
 
+import { readFileSync } from "node:fs";
+
+// Earlier commits predate the Changelog trailer.
+const notes = JSON.parse(
+  readFileSync(new URL("./changelog-notes.json", import.meta.url), "utf8"),
+);
 const repo = "https://github.com/PASSK3YS/docs";
 const dates = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
@@ -16,8 +22,8 @@ function history() {
         "log",
         "--no-merges",
         "--no-show-signature",
-        "-20",
-        "--format=%x1e%H%x09%ct%x09%s",
+        "-100",
+        "--format=%x1e%H%x09%ct%x09%(trailers:key=Changelog,valueonly,separator=%x20)%x09%s",
         "--name-only",
         "HEAD",
         "--",
@@ -35,8 +41,11 @@ function history() {
       .slice(1)
       .map((record) => {
         const [line, ...files] = record.trimEnd().split("\n");
-        const [sha, seconds, ...subject] = line.split("\t");
+        const [sha, seconds, note, ...subject] = line.split("\t");
         if (!/^[a-f0-9]{40,64}$/.test(sha)) return null;
+        const title =
+          note?.trim() || notes[sha.slice(0, 7)] || subject.join(" ").trim();
+        if (!title || title === "skip") return null;
         const date = new Date(Number(seconds) * 1000)
           .toISOString()
           .slice(0, 10);
@@ -44,10 +53,11 @@ function history() {
           sha,
           areas: areasFor(files),
           date,
-          title: subject.join(" ").trim() || "Untitled change",
+          title,
         };
       })
       .filter(Boolean)
+      .slice(0, 20)
       .sort((a, b) => b.date.localeCompare(a.date));
   } catch (error) {
     if (process.env.GITHUB_ACTIONS) throw error;
@@ -59,7 +69,7 @@ function history() {
 const areas = {
   Tools:
     /^(tools[./]|assets\/(builder|sieve|metadata|redactor|image-type|qr|tool-filters)\b)/,
-  Docs: /^(docs\.html|guides\/|highlight\.mjs|contributors\.mjs)/,
+  Docs: /^(docs\.html|ask\.html|assets\/ask\.|guides\/|highlight\.mjs|contributors\.mjs)/,
   Recommendations: /^recommendations\.html$/,
 };
 
@@ -99,7 +109,7 @@ export function changelog(escape) {
     })
     .join("");
   return `<div class="change-head">
-    <div><h1>Changelog</h1><p>New tools, guide updates and improvements to docs.colfer.net.</p></div>
+    <div><h1>Changelog</h1><p>Here’s what I’ve been working on. Select an update to see the changes on GitHub.</p></div>
     <a href="${repo}/commits/main/" target="_blank" rel="noopener noreferrer">Full history on GitHub ↗</a>
   </div>
   <div class="change-filters" role="group" aria-label="Filter changes by category" hidden>${filters}</div>

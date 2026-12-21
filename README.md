@@ -18,3 +18,13 @@ Use Node.js 24 and run `npm ci`, then `npm run build`. Serve the generated `dist
 Every build creates a 1200 × 630 PNG for each page and writes Open Graph and X card metadata into the HTML. Guide titles, descriptions and categories come from their Markdown headers. Edit the other summaries and artwork in `previews.mjs`. The generated PNGs live in `dist/assets/share/` and use content-based filenames so a changed image gets a new URL.
 
 The site code is MIT licensed. Atkinson Hyperlegible Next is distributed under the [SIL Open Font License](assets/fonts/OFL.txt). Product logos belong to their respective owners.
+
+## Changelog
+
+Write a short note for readers in the final paragraph of the commit message. Say what someone can now do or which problem you fixed. Use everyday language, British spelling and no em dashes. For example, a commit could end with this line.
+
+```text
+Changelog: You can now test a mail filter on sample messages before saving it.
+```
+
+Use `Changelog: skip` for edits that belong to an update already listed. Without a note, the site uses the commit subject. The build shows the latest 20 eligible changes and links each one to GitHub. Notes for older commits live in `changelog-notes.json`.

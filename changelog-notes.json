@@ -1,0 +1,23 @@
+{
+  "e4ba728": "skip",
+  "770356c": "I’ve started a Discord bot series. Part 1 walks you through hosting a bot for free on Cloudflare and getting your first /ping reply.",
+  "c6b202e": "The guide now stays put when you click Lumo or Gemini more than once. I’ve also made the Ask AI button smaller.",
+  "6f820b7": "Stuck on a step? Open Ask AI on any guide to ask a question or get a walkthrough.",
+  "fbaa58e": "Looking for updates to a particular part of the site? You can now filter the changelog by category.",
+  "627a782": "I’ve added this page so you can see what’s changed since your last visit.",
+  "e10aa18": "I’ve added Proton Translate and DeepL to my recommendations, including what each service does with the text you translate.",
+  "4a0d27a": "You can now see which details are embedded in a photo before you remove them, then check the cleaned copy.",
+  "f8bc681": "Fixed a bug that could switch your theme back when you used the Back button or changed tabs.",
+  "68d78e1": "You can search for a tool by what you want to do, or narrow the list by category.",
+  "7c826fb": "The Proton Mail Sieve Builder lets you try a filter on sample emails before you add it to your inbox.",
+  "4f8960c": "I’ve added new starting colours to the Standard Notes theme builder. You can also write your own CSS and see the preview change as you type.",
+  "ef0912a": "I’ve removed the Proton Mail guide to filtering messages sent to plus addresses.",
+  "ed3c980": "The QR Code Inspector shows you what a code contains without opening the link.",
+  "60f1d74": "You can blur or pixelate part of a screenshot and adjust the strength. Solid blocks are still available.",
+  "17b25e0": "The Image Redactor lets you cover private details in a screenshot and save a new PNG on your device.",
+  "58a19ec": "The Metadata Remover now picks the output format for you. There’s also an option to randomise the filename.",
+  "4589e5a": "I’ve added a tool for removing hidden details from photos without uploading them.",
+  "0582f90": "The Standard Notes theme builder now shows a text sample when two colours are hard to read together.",
+  "ae461a9": "I’ve rearranged the Standard Notes theme builder so it’s easier to edit colours and check the preview on a phone.",
+  "07371ac": "You can save a Standard Notes theme project and pick up where you left off on another device."
+}
