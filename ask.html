@@ -1,27 +1,20 @@
 <link rel="stylesheet" href="/assets/ask.css" />
 <div id="ask" hidden>
-  <div class="bar">
-    <button
-      class="active"
-      id="ask-toggle"
-      aria-expanded="false"
-      aria-controls="ask-panel"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 1v6M16 4h6"
-        ></path></svg
-      >Ask AI
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 15l6-6 6 6"></path>
-      </svg></button
-    ><button id="copy-guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 9h12v12H9z M5 15H3V3h12v2"></path>
-      </svg>
-      Copy as Markdown
-    </button>
-  </div>
+  <button
+    class="active"
+    id="ask-toggle"
+    aria-expanded="false"
+    aria-controls="ask-panel"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 1v6M16 4h6"
+      ></path></svg
+    >Ask AI
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 15l6-6 6 6"></path>
+    </svg>
+  </button>
   <div class="box" id="ask-panel" hidden>
     <div class="title">
       How can AI help with this guide?
@@ -122,32 +115,36 @@
         </svg>
       </button>
     </div>
-    <div class="bottom">
-      <div class="note">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6"></path></svg
-        ><span
-          >Prompt links share the guide URL and prompt. Choosing Lumo, Gemini or
-          a custom question copies the prompt for you to paste. Leave out
-          sensitive details.</span
-        >
-      </div>
+    <div class="ask-actions">
       <button id="copy-prompt">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9 9h12v12H9z M5 15H3V3h12v2"></path>
         </svg>
-        Copy prompt
-      </button>
+        <span role="status">Copy prompt</span></button
+      ><a hidden target="_blank" rel="noopener noreferrer" id="ask-open"></a>
+    </div>
+    <div role="status" id="ask-status"></div>
+    <textarea
+      hidden
+      readonly
+      aria-label="Select and copy manually"
+      rows="5"
+      id="ask-manual"
+    ></textarea>
+    <div class="note">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6"></path>
+      </svg>
+      <div>
+        <span id="ask-notice"
+          >ChatGPT, Claude and Perplexity receive your prompt and the guide link
+          when you click.</span
+        >
+        <span id="ask-paste"
+          >For Lumo and Gemini, paste the copied prompt into the chat.</span
+        >
+      </div>
     </div>
   </div>
-  <div role="status" id="ask-status"></div>
-  <textarea
-    hidden
-    readonly
-    aria-label="Select and copy manually"
-    rows="5"
-    id="ask-manual"
-  ></textarea
-  ><a hidden target="_blank" rel="noopener noreferrer" id="ask-open"></a>
 </div>
 <script defer src="/assets/ask.js"></script>

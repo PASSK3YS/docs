@@ -202,7 +202,7 @@ for (const { path, title, name, body, file, description, card } of articles) {
  ${toc}
  <article class="reading">
  <div class="crumbs"><a href="/docs/">Docs</a> / <a href="/docs/${slug(name)}/">${escape(name)}</a></div>
- <h1>${escape(title)}</h1>${intro}${ask}<textarea id="guide-markdown" hidden readonly>${escape(markdown)}</textarea>${html.slice(intro.length)}
+ <h1>${escape(title)}</h1>${intro}${ask}${html.slice(intro.length)}
  ${pager}
  ${card}
  </article></div>

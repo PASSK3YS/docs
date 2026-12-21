@@ -7,6 +7,7 @@
     status = byId("ask-status"),
     manual = byId("ask-manual"),
     open = byId("ask-open");
+  const defaultNotice = byId("ask-notice").textContent;
   const tasks = root.querySelectorAll("[data-task]");
   const instructions = {
     summary:
@@ -29,10 +30,14 @@
       query: "https://www.perplexity.ai/search?q=",
     },
   };
+  const copyLabel = root.querySelector("#copy-prompt span");
+  let timer;
   let task = "summary",
     revision = 0;
   function reset() {
     revision++;
+    clearTimeout(timer);
+    copyLabel.textContent = "Copy prompt";
     status.textContent = "";
     manual.hidden = open.hidden = true;
     manual.value = "";
@@ -56,6 +61,11 @@
       for (const other of tasks)
         other.setAttribute("aria-pressed", String(button === other));
       byId("ask-custom").hidden = task !== "custom";
+      byId("ask-notice").textContent =
+        task === "custom"
+          ? "Choosing an assistant copies your question and the guide link. Paste them into the chat when you’re ready."
+          : defaultNotice;
+      byId("ask-paste").hidden = task === "custom";
       if (task === "custom") question.focus();
     };
   question.oninput = reset;
@@ -73,60 +83,61 @@
       document.querySelector(".reading h1").textContent +
       "\n" +
       url +
-      "\nIf you cannot access the guide, ask me to paste its Markdown.\n\n" +
+      "\nIf you cannot access the guide, ask me to paste the guide text.\n\n" +
       request
     );
   }
-  async function copy(text, label, provider) {
+  async function copy(text, provider) {
     if (!text) return;
-    const current = revision;
+    const current = ++revision;
+    if (!provider || open.href !== providers[provider.dataset.provider].home)
+      open.hidden = true;
     try {
       await navigator.clipboard.writeText(text);
       if (current !== revision) return;
-      status.textContent =
-        label +
-        " copied." +
-        (provider ? " Open the assistant and paste your prompt." : "");
+      status.textContent = "";
+      manual.hidden = true;
+      clearTimeout(timer);
+      copyLabel.textContent = "Copied!";
+      timer = setTimeout(() => (copyLabel.textContent = "Copy prompt"), 2500);
     } catch {
       if (current !== revision) return;
+      clearTimeout(timer);
+      copyLabel.textContent = "Copy prompt";
       status.textContent =
         "Copy the selected text manually." +
         (provider ? " Then open the assistant and paste it." : "");
+      const first = manual.hidden;
       manual.hidden = false;
       manual.value = text;
-      manual.focus();
-      manual.select();
+      if (first) {
+        manual.focus({ preventScroll: true });
+        manual.select();
+      }
     }
     if (provider) {
       open.href = providers[provider.dataset.provider].home;
-      open.textContent = "Open " + provider.textContent.trim() + " ↗";
+      open.textContent =
+        "Open " + provider.textContent.trim().replace("Proton ", "") + " ↗";
       open.hidden = false;
-      if (manual.hidden) open.focus();
     }
   }
-  byId("copy-guide").onclick = () => {
-    reset();
-    copy(byId("guide-markdown").value, "Markdown");
-  };
   byId("copy-prompt").onclick = () => {
-    reset();
-    copy(promptText(), "Prompt");
+    copy(promptText());
   };
   for (const button of root.querySelectorAll("[data-provider]"))
     button.onclick = () => {
-      reset();
       const prompt = promptText();
       if (!prompt) return;
       const { query } = providers[button.dataset.provider];
       // Keep free-form user input out of URLs, browser history and referrers.
-      if (!query || task === "custom") return copy(prompt, "Prompt", button);
+      if (!query || task === "custom") return copy(prompt, button);
+      reset();
       window.open(
         query + encodeURIComponent(prompt),
         "_blank",
         "noopener,noreferrer",
       );
-      status.textContent =
-        "If the prompt is missing, use Copy prompt and paste it into the assistant.";
     };
   root.hidden = false;
 })();
