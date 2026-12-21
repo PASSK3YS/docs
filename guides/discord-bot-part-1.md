@@ -4,38 +4,36 @@ description: Create a Discord bot, host it on Cloudflare Workers for free and te
 category: Discord
 ---
 
-By the end of this guide, you’ll be able to type `/ping` in your Discord server and get a **Pong!** reply that only you can see. Close your terminal and try it again. Cloudflare runs the bot, so your computer can stay off.
+You don’t need to leave your computer running to host a Discord bot. In this first part of the series, I’ll show you how to run one for free on Cloudflare Workers.
 
-This is the first part of a series on building a moderation bot. We’ll get the connection working before giving the bot any moderation permissions.
+We’ll start with a single command, `/ping`. If the bot replies with **Pong!**, you’ll know Discord and Cloudflare can talk to each other. That’s worth checking before we start adding moderation commands.
 
 ## What you’ll need
 
-- A Discord test server where you can install apps. Use a server you own if you’re unsure.
+- A Discord server where you can install apps. I’d use a test server so you can try things out without disturbing anyone.
 - A [Cloudflare account](https://dash.cloudflare.com/sign-up) on the Workers Free plan. You can use a `workers.dev` address without buying a domain.
-- A text editor and the current [Node.js LTS release](https://nodejs.org/en/download). You’ll use Node.js once to tell Discord about the command. No extra packages are needed.
+- A text editor and the current [Node.js LTS release](https://nodejs.org/en/download). You’ll use Node.js to register `/ping` from your computer. You won’t need to install any extra packages.
 
-Discord sends the Worker an HTTPS request when someone uses a command. The Worker verifies that Discord sent it and replies. This setup doesn’t keep a persistent connection to Discord or monitor conversations.
-
-Cloudflare’s [Workers Free limits](https://developers.cloudflare.com/workers/platform/limits/) include 100,000 requests per day across your account and 10 ms of CPU time per request. A small test bot can run within these limits. Other Workers and requests to your public URL count too.
+Cloudflare’s [free plan](https://developers.cloudflare.com/workers/platform/limits/) should be plenty for testing. You get 100,000 requests a day across your account and 10 ms of CPU time per request. If you already run other Workers, they share that daily allowance.
 
 ## 1. Create your Discord app
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and select **New Application**.
 2. Give it a name such as **Mod Helper**, accept the terms and select **Create**.
-3. Under **General Information**, find the **Application ID** and **Public Key**. Keep this tab open. You’ll use both values later.
-4. Open **Bot**. Leave the privileged gateway intents off. This command doesn’t need access to message content, member lists or presence data.
+3. Under **General Information**, find the **Application ID** and **Public Key**. You’ll need both later.
+4. On the **Bot** page, leave the privileged gateway intents switched off. The bot can answer `/ping` without reading messages or seeing who’s online.
 
-The **public key** lets your Worker check Discord’s signature. The **bot token** lets software act as your bot. Keep the token private and out of screenshots, shared code and AI prompts.
+It’s easy to mix up the **public key** and the **bot token**. Cloudflare uses the public key to check that a request came from Discord. Anyone with the token can act as your bot, so treat it like a password. Keep it out of screenshots, shared code and AI prompts.
 
 ## 2. Add the bot to your test server
 
-1. Under **Installation**, enable **Guild Install**. You can leave **User Install** off.
+1. Open **Installation** and enable **Guild Install**. Discord calls servers *guilds* in its developer tools. You can leave **User Install** off.
 2. Choose **Discord Provided Link** as the install link.
-3. Under **Default Install Settings → Guild Install**, add the `applications.commands` and `bot` scopes. Leave the bot permissions empty. A private reply to a command needs no server moderation permissions.
+3. Under **Default Install Settings → Guild Install**, add the `applications.commands` and `bot` scopes. Leave the bot permissions empty. `/ping` works without them.
 4. Save your changes. Copy the install link, open it in your browser and choose **Add to Server**. Select your test server and authorise the app.
-5. In Discord, open **User Settings → Advanced** and enable **Developer Mode**. Right-click your server icon and choose **Copy Server ID**. Save this alongside the application ID.
+5. In Discord, go to **User Settings → Advanced** and turn on **Developer Mode**. Right-click your server icon and choose **Copy Server ID**. Save this for step 5.
 
-The bot may appear offline. This setup answers interactions over HTTP, so the presence indicator won’t tell you whether the Worker is running.
+**Why does my bot look offline?** Discord usually shows a bot as online when it keeps a connection open. Ours waits for Discord to send a request to Cloudflare each time someone runs a command. It can still reply while it appears offline.
 
 ## 3. Create the Cloudflare Worker
 
@@ -102,9 +100,9 @@ export default {
 };
 ```
 
-Select **Deploy** again to publish the edited code. Copy the live URL from the Worker overview. It should look like `https://mod-helper.your-subdomain.workers.dev`.
+Select **Deploy** again to publish your changes. Copy the live URL from the Worker overview. If you named your Worker `mod-helper`, it’ll look something like `https://mod-helper.your-subdomain.workers.dev`.
 
-Open the URL in your browser. You should see **Use /ping in Discord.** The browser sends a GET request, so the Worker returns HTTP 405. That’s expected. Discord will send a signed POST request.
+Try opening that link in your browser. You should see the message `Use /ping in Discord.` You might also see HTTP 405 in the developer tools. That’s fine. Your browser sent a GET request, and the bot expects a signed POST request from Discord.
 
 ## 4. Connect Discord to Cloudflare
 
@@ -112,15 +110,15 @@ Open the URL in your browser. You should see **Use /ping in Discord.** The brows
 2. Paste the live Worker URL into **Interactions Endpoint URL**. Use the root URL without adding `/ping`.
 3. Select **Save Changes**.
 
-Discord sends a signed test request called a [PING](https://docs.discord.com/developers/interactions/overview). The Worker returns `{ "type": 1 }` to confirm the connection. This handshake is separate from the `/ping` command you’ll register next.
+When you save the URL, Discord sends a [PING](https://docs.discord.com/developers/interactions/overview) to check that the Worker answers. That’s what the `type === 1` check in the code is for.
 
-**Checkpoint** — The URL should stay saved when you reload the page. If it doesn’t, check that you deployed the edited code and used the public key from the same Discord application.
+Refresh the page. If the URL is still there, you’re ready to add `/ping`. If it’s gone, check that you deployed your changes and copied the public key from the right Discord app.
 
-## 5. Register /ping in one server
+## 5. Add /ping to your test server
 
-The Worker knows how to reply, but Discord still needs to list the command. You’ll run a short script on your computer to register it in your test server.
+If you type `/ping` now, you won’t see it under your bot’s name yet. The Worker knows how to answer, but we still need to [register the command with Discord](https://docs.discord.com/developers/interactions/application-commands).
 
-Create an empty folder outside any Git repository or shared drive. In that folder, create a plain text file called `register.mjs` and paste in the following code.
+Create a folder on your computer, somewhere outside a Git repository or shared drive. Save the code below as `register.mjs` in that folder.
 
 ```javascript
 const { APP_ID, SERVER_ID, BOT_TOKEN } = process.env;
@@ -152,27 +150,27 @@ if (!result.ok) {
 console.log("Registered /ping in your test server.");
 ```
 
-In the same folder, create a second file called `bot.env`. Make sure your editor hasn’t added `.txt` to either filename. Add these three lines and replace the example values.
+Next, create a file called `bot.env` in the same folder. Check that your editor hasn’t added `.txt` to either filename. Put each of these on its own line, without the bullet points.
 
 - `APP_ID=your_application_id`
 - `SERVER_ID=your_server_id`
 - `BOT_TOKEN=your_bot_token`
 
-For the last line, open **Bot → Reset Token** in your new Discord app and copy the token. Paste just the token after `BOT_TOKEN=`. Resetting a token invalidates the previous one, so use the new app you created for this guide.
+Use the **Application ID** from **General Information** for `APP_ID` and the **Server ID** you copied earlier for `SERVER_ID`.
 
-Open a terminal in the folder containing both files. Run `node --env-file=bot.env register.mjs`.
+For `BOT_TOKEN`, go to **Bot → Reset Token** in the Developer Portal. Double-check you’re in the app you just created, as resetting a token stops the old one from working. Copy the new token and paste it straight after `BOT_TOKEN=`. Save the file.
 
-You should see **Registered /ping in your test server.** Delete the temporary `bot.env` file after registration. If you accidentally shared the token, reset it immediately in the Developer Portal.
+Open a terminal in that folder and run `node --env-file=bot.env register.mjs`.
 
-This script [registers one server command](https://docs.discord.com/developers/interactions/application-commands). You don’t need to run it again when you change the reply text in your Worker.
+The script should print `Registered /ping in your test server.` You can then delete `bot.env`. If you’ve accidentally shared the token, reset it straight away.
 
 ## 6. Test the bot
 
 1. Close your terminal. Open a text channel in your test server where you can use application commands.
 2. Type `/ping`, select the command under your bot’s name and press Enter.
-3. Look for **Pong!** with Discord’s indication that only you can see the reply. The Worker sets `flags: 64` to make it private.
+3. You should see **Pong!** underneath your command. Only you can see the reply because we set `flags` to `64` in the Worker.
 
-For a final check, change `"Pong!"` to `"Hello from Cloudflare!"` in the Worker, deploy it and run `/ping` again. The new reply confirms that Discord is using the Worker you edited.
+Want to try changing the reply? Go back to Cloudflare, replace `"Pong!"` with `"Hello from Cloudflare!"` and select **Deploy**. Run `/ping` again. You can change the reply as often as you like without running the registration script again.
 
 ## Troubleshooting
 
@@ -182,5 +180,3 @@ For a final check, change `"Pong!"` to `"Hello from Cloudflare!"` in the Worker,
 - **Registration returns 403 or 404.** Check the application and server IDs, confirm you installed the same app in that server and verify the install scopes.
 - **The command is missing.** Check the registration result, reload Discord and try the correct server. Check **Use Application Commands** for your role and channel.
 - **The application did not respond.** Check the Worker’s deployment and errors in Cloudflare. Discord expects an [initial response within three seconds](https://docs.discord.com/developers/interactions/receiving-and-responding). Avoid logging request bodies, which contain interaction tokens.
-
-Your bot now has a working command and a hosted endpoint. You can build moderation features on this foundation in the next part.
