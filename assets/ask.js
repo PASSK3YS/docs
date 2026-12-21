@@ -35,7 +35,7 @@
   function resetLabels() {
     clearTimeout(timer);
     promptLabel.textContent = "Copy prompt";
-    guideLabel.textContent = "Copy as Markdown";
+    guideLabel.textContent = "Copy markdown text";
   }
   let timer;
   let task = "summary",
