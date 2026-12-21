@@ -6,7 +6,7 @@ category: Discord
 
 If you followed [Part 1](/docs/discord-bot-part-1/), you’ve got a bot that replies to `/ping`. Let’s give it something useful to do.
 
-Say someone’s flooding a channel with the same message. You want a minute to clear up the chat and work out what’s going on. That’s where a timeout comes in. The member stays in your server, but they can’t send messages, add reactions or speak in voice channels while the timeout lasts.
+Say someone’s flooding a channel with the same message. You want a minute to clear up the chat and work out what’s going on. That’s where a timeout comes in. A [timeout](https://support.discord.com/hc/en-us/articles/4413305239191-Time-Out-FAQ) applies across the whole server, even if the problem started in just one channel. The member stays in the server and can still read messages in channels they have access to. They can’t send messages or join voice calls. They can click a reaction that’s already on a message, but they can’t add a new one.
 
 We’ll add two commands. **/timeout** takes a member and a number of minutes. **/untimeout** ends the timeout early. We’ll keep `/ping` so you can still check the bot is responding.
 
@@ -15,9 +15,11 @@ We’ll add two commands. **/timeout** takes a member and a number of minutes. *
 Stick with your test server for now. These commands make real changes, even if you’re the only person who can see the bot’s reply.
 
 1. In Discord, open **Server Settings → Roles** and select your bot’s role. If you used the name from Part 1, look for **Mod Helper**.
-2. Under **Permissions**, enable **Timeout Members** and save your changes. Leave **Administrator** off.
-3. Move the bot’s role above the role of the member you’ll test with. Keep it below your moderators and admins.
-4. If someone else will be testing the commands as a moderator, give their role **Timeout Members** too. Their highest role needs to sit above the person they’re timing out.
+2. Under **Permissions**, enable **Time Out Members** and save your changes. Leave **Administrator** off. If you can’t edit the bot’s role, create a separate role with just that permission and assign it to the bot.
+3. Move the bot’s role above the highest role of the member you’ll test with. Keep it below your moderators and admins.
+4. If someone else will be testing the commands as a moderator, give their role **Time Out Members** too. Their highest role needs to sit above the other member’s highest role.
+
+If your server requires two-factor authentication for moderation, [Discord also requires the bot owner to have it enabled](https://docs.discord.com/developers/topics/permissions).
 
 I’d ask a friend to help you test this. Use an ordinary member account for the person receiving the timeout. [Discord won’t let you time out the server owner or an administrator](https://docs.discord.com/developers/resources/guild#modify-guild-member), so trying it on yourself as the owner won’t tell you much.
 
@@ -164,10 +166,10 @@ export default {
       return reply("This command isn’t available here.");
     }
     if (!(BigInt(event.member.permissions) & (moderate | admin))) {
-      return reply("You need the Timeout Members permission.");
+      return reply("You need the Time Out Members permission.");
     }
     if (!(BigInt(event.app_permissions || 0) & moderate) || !env.BOT_TOKEN) {
-      return reply("Check the bot’s Timeout Members permission and token.");
+      return reply("Check the bot’s Time Out Members permission and token.");
     }
     ctx.waitUntil(finish(event, env));
     return Response.json({ type: 5, data: { flags: 64 } });
@@ -181,7 +183,7 @@ Try `/ping` before going any further. If it’s stopped working, check that `PUB
 
 Two bits are worth pointing out before you try the new commands.
 
-First, Discord sees the **bot** making the change. We also need to check who asked it to do that. The Worker checks the moderator’s [Timeout Members permission](https://docs.discord.com/developers/topics/permissions) and compares their highest role with the other member’s. It also refuses to replace an active timeout. That way, a one-minute test won’t cut short a timeout another moderator set earlier.
+First, Discord sees the **bot** making the change. We also need to check who asked it to do that. The Worker checks the moderator’s [permissions](https://docs.discord.com/developers/topics/permissions). Unless they own the server, it also checks that their highest role is above the other member’s. If the bot finds an active timeout, it leaves it alone. That way, a one-minute test won’t normally cut short a longer timeout.
 
 Second, checking roles and updating a member can take a few seconds. Discord [expects a reply within three seconds](https://docs.discord.com/developers/interactions/receiving-and-responding). The Worker acknowledges the command straight away, then uses [`ctx.waitUntil()`](https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil) to finish the job and update the private reply.
 
@@ -233,7 +235,7 @@ for (const command of commands) {
 }
 ```
 
-This script [registers each command separately](https://docs.discord.com/developers/interactions/application-commands), so it leaves `/ping` in place. The `1n << 40n` value is Discord’s permission flag for **Timeout Members**. It tells Discord who should have access to the commands by default.
+This script [registers each command separately](https://docs.discord.com/developers/interactions/application-commands), so it leaves `/ping` in place. If this app already has a server command called `/timeout` or `/untimeout` in your test server, the script replaces that command. The `1n << 40n` value is Discord’s permission flag for **Time Out Members**. It tells Discord who should have access to the commands by default.
 
 In the same folder, recreate `bot.env` if you deleted it. Put each setting on its own line and replace the example values.
 
@@ -256,15 +258,15 @@ Ask your friend to send a message in a test channel first. That gives you a quic
 
 If you took a little longer and the bot says there’s no timeout to clear, the minute probably ran out. Discord lifts the timeout automatically, even if you close your terminal.
 
-You can also open **Server Settings → Audit Log**. Look for the bot’s entry. The code puts the command and the moderator’s Discord ID in the [audit log reason](https://docs.discord.com/developers/resources/audit-log), so you can see who asked the bot to make the change.
+If you have **View Audit Log** permission, open **Server Settings → Audit Log**. Look for the bot’s entry. The code puts the command and the moderator’s Discord ID in the [audit log reason](https://docs.discord.com/developers/resources/audit-log), so you can see who asked the bot to make the change.
 
 ## A few things to watch for
 
-- **Only /ping shows up.** Check you ran `register-mod.mjs` in the right folder and used the test server’s ID. Check your own **Timeout Members** permission too.
-- **The bot says your role needs to be higher.** Look at the order under **Server Settings → Roles**. Giving two people the same moderator role won’t let one time out the other with this bot.
+- **Only /ping shows up.** Check you ran `register-mod.mjs` in the right folder and used the test server’s ID. Check your own **Time Out Members** permission too.
+- **The bot says your role needs to be higher.** Look at the order under **Server Settings → Roles**. If two moderators share the same highest role, neither can time out the other with this bot unless one of them owns the server.
 - **HTTP 401.** If registration worked but the Worker gets a 401, check the token in Cloudflare. Resetting it in Discord doesn’t update your Worker.
-- **HTTP 403.** Check the bot’s **Timeout Members** permission and role position. Make sure the person you selected isn’t an administrator or the owner.
+- **HTTP 403.** Check the bot’s **Time Out Members** permission and role position. Make sure the person you selected isn’t an administrator or the owner.
 - **The bot doesn’t confirm the result.** Check the member’s current timeout and the audit log before trying again. The change can succeed even if the private reply fails.
-- **You can’t enter more than 60 minutes.** I’ve capped the command at an hour for testing. Discord allows up to 28 days. If you change the cap, update both the registration script and the Worker, then register the commands again.
+- **You can’t enter more than 60 minutes.** I’ve capped the command at an hour for testing. [Discord allows up to 28 days](https://docs.discord.com/developers/resources/guild#modify-guild-member). If you change the cap, update both the registration script and the Worker, then register the commands again.
 
 One last thing to bear in mind. `/untimeout` can clear a timeout that someone set using Discord’s own menu. If you’re unsure why a member was timed out, check the audit log before you lift it.
