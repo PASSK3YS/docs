@@ -1,14 +1,21 @@
-<link rel="stylesheet" href="/assets/metadata.css" />
+<link rel="stylesheet" href="/assets/image-tools.css" />
+<link rel="stylesheet" href="/assets/viewer.css" />
 <section
   id="cleaner"
   class="viewer"
   aria-label="Image metadata viewer and remover"
 >
-  <p>Inspect and remove hidden metadata from your images.</p>
-  <p class="local">
-    <strong>Everything runs locally on your device.</strong> Your images are
-    never uploaded.
-  </p>
+  <div class="red-intro">
+    <p>Inspect and remove hidden metadata from your images.</p>
+    <p class="local">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5l2.5 2.5 5-5" /></svg
+      ><span
+        >Everything runs locally on your device. Your images are never
+        uploaded.</span
+      >
+    </p>
+  </div>
   <input
     id="images"
     type="file"
@@ -16,31 +23,128 @@
     multiple
     hidden
   />
-  <button type="button" id="drop">
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect x="4" y="5" width="40" height="38" rx="7" />
-      <circle cx="31" cy="16" r="4" />
-      <path d="M5 35L17 22L28 33L35 26L43 34" />
-    </svg>
-    <strong>Choose images</strong>
-    <span>or drop up to 10 here</span>
-    <small>Still JPEG, PNG or WebP · 25 MB each</small>
-  </button>
-  <label class="naming"
-    ><input type="checkbox" id="random-names" /> Randomise file names</label
-  >
+  <div id="start">
+    <div id="drop">
+      <svg class="art" aria-hidden="true" viewBox="0 0 168 110">
+        <defs>
+          <linearGradient id="sunset" x2="0" y2="1">
+            <stop stop-color="#7560dc" />
+            <stop offset=".6" stop-color="#d7abfc" />
+            <stop offset="1" stop-color="#ffd1a1" />
+          </linearGradient>
+          <clipPath id="scene">
+            <rect x="31" y="16" width="108" height="78" rx="10" />
+          </clipPath>
+        </defs>
+        <rect
+          x="28"
+          y="16"
+          width="108"
+          height="78"
+          rx="11"
+          fill="#8374cd"
+          stroke="#c5baff"
+          transform="rotate(-12 82 55)"
+        />
+        <g clip-path="url(#scene)">
+          <rect x="31" y="16" width="108" height="78" fill="url(#sunset)" />
+          <circle cx="106" cy="43" r="13" fill="#ffe0ad" />
+          <path d="M28 66 60 39 88 68 119 48 142 62V98H28" fill="#7461cb" />
+          <path d="M28 77 54 62 82 75 118 58 142 78V98H28" fill="#423a87" />
+          <path d="M28 89 81 78 100 81 145 66V98H28" fill="#25224e" />
+        </g>
+        <rect
+          x="31"
+          y="16"
+          width="108"
+          height="78"
+          rx="10"
+          fill="none"
+          stroke="#e4d9ff"
+          stroke-width="2"
+        />
+
+        <g stroke="#302455" stroke-width="15" stroke-linecap="round">
+          <path d="M130 76l20 20" />
+        </g>
+        <path
+          stroke="#d6c9ff"
+          stroke-width="9"
+          stroke-linecap="round"
+          d="M130 76l20 20"
+        />
+        <circle
+          cx="116"
+          cy="62"
+          r="26"
+          fill="#292343"
+          stroke="#eeeaff"
+          stroke-width="4"
+        />
+        <path
+          d="M105 62h22m-22-9h13m-13 18h17"
+          stroke="#c3afff"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+      <strong>Drop images here</strong>
+      <span>Up to 10 images · JPEG, PNG or WebP · 25 MB each</span>
+      <div class="start-buttons">
+        <button id="choose" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+          >Choose images
+        </button>
+        <button id="sample" data-src="/assets/metadata-sample.jpg">
+          Try a sample
+        </button>
+      </div>
+    </div>
+    <div class="examples">
+      <div>
+        <i
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14zm5 12 6 6" /></svg
+        ></i>
+        <div>
+          <strong>Inspect</strong>
+          <p>Find hidden details in your photos.</p>
+        </div>
+      </div>
+      <div>
+        <i
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 13 14 2l8 8-11 11H7l-5-5zM7 9l9 9m-6 3h12" /></svg
+        ></i>
+        <div>
+          <strong>Remove</strong>
+          <p>Save a copy without the original tags.</p>
+        </div>
+      </div>
+      <div>
+        <i
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9zm-13 0 3 3 5-6" /></svg
+        ></i>
+        <div>
+          <strong>Verify</strong>
+          <p>Compare the two scans before sharing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="summary">
     <strong id="progress" role="status"></strong>
-    <button id="clean-all" hidden>Remove metadata from all</button
-    ><button id="clear-images" hidden>Clear all</button>
+    <div id="batch" hidden>
+      <label class="naming"
+        ><input type="checkbox" id="random-names" />Randomise file names</label
+      >
+      <button class="primary" id="clean-all" hidden>
+        Remove metadata from all
+      </button>
+      <button id="clear-images" hidden>Clear all</button>
+    </div>
   </div>
   <ul id="copies"></ul>
   <details>

@@ -27,6 +27,10 @@
   };
 
   const all = byId("clean-all");
+  const start = byId("start"),
+    batch = byId("batch"),
+    choose = byId("choose"),
+    sample = byId("sample");
   let items = [];
   function el(tag, text, cls) {
     const node = document.createElement(tag);
@@ -155,50 +159,97 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
+
+  function icon(path) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const shape = document.createElementNS(svg.namespaceURI, "path");
+    shape.setAttribute("d", path);
+    svg.append(shape);
+    return svg;
+  }
+  const symbols = {
+    "File information": "M5 3h10l4 4v14H5zM9 11h6m-6 5h6",
+    Location:
+      "M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0zM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+    Device: "M3 6h5l2-3h4l2 3h5v14H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+    "Date and time": "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+    "Camera settings": "M3 7h9m4 0h5M3 17h4m4 0h10M12 5h4v4h-4zM7 15h4v4H7z",
+    Ownership: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+    Advanced: "m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16",
+  };
   function render(item) {
     const { row, before, after, show } = item;
-    const title = el("span", item.file.name);
+    const expanded = new Set(
+      [...row.querySelectorAll("details[open]")].map((d) => d.dataset.section),
+    );
+    const header = el("div", null, "file-head"),
+      actions = el("div", null, "actions");
+    const title = el("div", null, "file-name");
+    title.append(el("strong", item.file.name));
     title.append(
       el(
         "small",
         before.format + " · " + before.dimensions + " · " + size(before.bytes),
       ),
     );
-    row.replaceChildren(item.thumb, title);
+    header.append(item.thumb, title);
     const scan = after || before;
-    const groups = new Set(scan.fields.map((f) => f.group));
+    const count = scan.fields.length;
     const state = el("div", null, "result");
-    const prefix = after && scan.complete ? "Copy checked. " : "";
-    const summary = groups.size
-      ? "Review these groups before sharing · " + [...groups].join(", ") + "."
-      : scan.complete
-        ? "No personal metadata detected by this scan."
-        : "Some fields could not be checked.";
-    state.append(el("strong", prefix + summary));
-    if (!scan.complete || !before.complete)
-      state.append(
-        el(
-          "small",
-          "Scan incomplete. Some metadata may be missing from the results.",
-        ),
-      );
+    const remaining = count === 1 ? "1 field" : count + " fields";
+    const badge = el(
+      "strong",
+      !scan.complete
+        ? "Scan incomplete"
+        : count
+          ? remaining + (after ? " still detected" : " detected")
+          : after
+            ? "Copy checked"
+            : "Scan complete",
+      "badge",
+    );
+    badge.classList.add(!scan.complete || count ? "review" : "checked");
+    state.append(badge);
     if (after)
       state.append(
         el(
-          "small",
-          before.fields.length +
-            (before.fields.length === 1
-              ? " field in the original · "
-              : " fields in the original · ") +
-            after.fields.length +
-            " in the copy",
+          "span",
+          before.fields.length + " in original · " + count + " in copy",
         ),
       );
-    row.append(state);
+    if (!scan.complete || !before.complete)
+      state.append(
+        el(
+          "span",
+          "Scan incomplete. Some metadata may be missing from the results.",
+        ),
+      );
+    else if (!count)
+      state.append(
+        el(
+          "span",
+          "No personal metadata detected in " +
+            (after ? "the copy." : "this scan."),
+        ),
+      );
+    else if (scan.fields.some((f) => f.group === "Location"))
+      state.append(
+        el("span", "Location data found. Review it before sharing."),
+      );
+    else state.append(el("span", "Review the details below before sharing."));
+    row.replaceChildren(header, state);
     const panel = el("div", null, "inspection");
-    function section(name, hint) {
+    function section(name, hint, total) {
       const d = el("details");
-      d.append(el("summary", name));
+      d.dataset.section = name;
+      d.open = expanded.has(name);
+      const label = el("summary");
+      label.append(icon(symbols[name]), el("span", name));
+      if (total) label.append(el("span", total, "total"));
+      label.append(icon("M6 9l6 6 6-6"));
+      d.append(label);
       if (hint) d.append(el("small", hint));
       panel.append(d);
       return d;
@@ -233,7 +284,7 @@
     for (const [name, , hint] of categories) {
       const rows = [...pairs.values()].filter((r) => r.field.group === name);
       if (!rows.length) continue;
-      const d = section(name + " (" + rows.length + ")", hint);
+      const d = section(name, hint, rows.length);
       if (after) line(d, "Field", "Original", "Copy");
       for (const { field, original, copy } of rows) {
         const label =
@@ -270,18 +321,24 @@
         "reveal",
       );
       reveal.onclick = () => {
-        const open = [...panel.children].map((d) => d.open);
         item.show = !show;
         render(item);
-        row.querySelectorAll("details").forEach((d, i) => (d.open = open[i]));
+
         row.querySelector(".reveal").focus({ preventScroll: true });
       };
-      row.append(reveal);
+      reveal.prepend(
+        icon(
+          show
+            ? "M3 3l18 18M9 5q9-1 13 7l-3 4M5 8l-3 4q5 9 14 6"
+            : "M2 12Q12-3 22 12 12 27 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+        ),
+      );
+      actions.append(reveal);
       if (show) {
         const save = el("button", "Save JSON report");
         save.onclick = () => report(item);
+        actions.append(save);
         row.append(
-          save,
           el(
             "small",
             "This report includes revealed values and may contain personal information.",
@@ -290,13 +347,13 @@
         );
       }
     }
-    row.append(panel);
+    row.append(panel, actions);
     if (after) {
-      row.append(el("small", item.link.download, "filename"), item.link);
+      actions.append(el("small", item.link.download, "filename"), item.link);
     } else {
-      const button = el("button", "Remove metadata", "remove");
+      const button = el("button", "Remove metadata", "remove primary");
       button.onclick = () => clean([item]);
-      row.append(button);
+      actions.append(button);
     }
   }
   async function draw(file, type, preview) {
@@ -323,6 +380,7 @@
     const row = el("li");
     list.append(row);
     function fail(message) {
+      row.classList.add("failed");
       row.append(el("span", file.name), el("small", message));
     }
     if (file.size > 25000000)
@@ -372,6 +430,7 @@
       ...(await scan(bytes, output)),
     };
     const link = el("a", "Download " + item.after.format);
+    link.prepend(icon("M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"));
     link.dataset.number = n;
     link.dataset.extension = output === "jpeg" ? ".jpg" : ".png";
     link.href = URL.createObjectURL(blob);
@@ -382,6 +441,8 @@
   function reset() {
     for (const a of list.querySelectorAll("a")) URL.revokeObjectURL(a.href);
     items = [];
+    start.hidden = false;
+    batch.hidden = true;
     list.replaceChildren();
     all.hidden = clear.hidden = true;
     status.textContent = "";
@@ -427,6 +488,8 @@
       return;
     }
     reset();
+    start.hidden = true;
+    batch.hidden = false;
     await run(files, "Inspecting", inspect);
     status.textContent =
       items.length +
@@ -434,8 +497,32 @@
       files.length +
       (files.length === 1 ? " image opened" : " images opened");
   }
-  clear.onclick = reset;
-  drop.onclick = () => input.click();
+  clear.onclick = () => {
+    reset();
+    choose.focus();
+  };
+  drop.onclick = () => {
+    if (!drop.disabled) input.click();
+  };
+  sample.onclick = async (event) => {
+    event.stopPropagation();
+    if (drop.disabled) return;
+    drop.disabled = sample.disabled = choose.disabled = true;
+    status.textContent = "Opening sample…";
+    let file;
+    try {
+      const response = await fetch(sample.dataset.src);
+      if (!response.ok) throw Error();
+      file = new File([await response.blob()], "Sample landscape.jpg", {
+        type: "image/jpeg",
+      });
+    } catch {
+      status.textContent = "Couldn’t open the sample. Choose an image instead.";
+    } finally {
+      drop.disabled = sample.disabled = choose.disabled = false;
+    }
+    if (file) await process([file]);
+  };
   input.onchange = () => {
     const files = Array.from(input.files);
     input.value = "";

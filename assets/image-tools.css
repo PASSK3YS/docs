@@ -1,0 +1,197 @@
+.resource:has(#cleaner) h1 {
+  margin-bottom: 10px;
+}
+#cleaner {
+  --tint: color-mix(in srgb, var(--link) 10%, var(--paper));
+  --edge: color-mix(in srgb, var(--link) 55%, var(--line));
+  font-size: 16px;
+}
+#cleaner [hidden] {
+  display: none !important;
+}
+#cleaner :is(button, select) {
+  font: inherit;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+#cleaner button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+#cleaner button:enabled:hover,
+#cleaner select:hover {
+  background: var(--tint);
+  border-color: var(--edge);
+}
+#cleaner button.primary {
+  background: var(--link);
+  color: var(--paper);
+  border-color: transparent;
+  font-weight: 650;
+}
+#cleaner button.primary:enabled:hover {
+  background: color-mix(in srgb, var(--link) 85%, var(--ink));
+}
+#cleaner svg:not(.art) {
+  fill: none;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.red-intro,
+.local,
+.start-buttons,
+.examples > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.red-intro {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+  font-size: 18px;
+}
+#cleaner .local {
+  gap: 7px;
+  font-size: 14px;
+}
+#cleaner .local svg {
+  color: light-dark(#167453, #7edbbf);
+}
+#drop {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(
+    120deg,
+    var(--tint),
+    var(--band) 50%,
+    var(--tint)
+  );
+  border: 1.5px dashed var(--edge);
+  border-radius: 20px;
+  padding: 30px 16px 40px;
+  gap: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+#drop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(var(--edge) 1px, transparent 1.3px) center/19px
+    19px;
+  mask-image: linear-gradient(
+    90deg,
+    #0007,
+    transparent 36%,
+    transparent 64%,
+    #0007
+  );
+}
+#drop.over,
+#drop:focus-within {
+  border-color: var(--link);
+}
+#drop.over {
+  outline: 3px solid var(--link);
+}
+#drop > *:not(.start-buttons) {
+  pointer-events: none;
+}
+#drop .art {
+  width: 152px;
+  margin-bottom: 5px;
+}
+#drop strong {
+  font-size: clamp(23px, 3vw, 28px);
+  letter-spacing: -0.6px;
+  line-height: 1.25;
+}
+#drop span,
+.examples p {
+  color: var(--sub);
+  font-size: 15px;
+}
+.start-buttons {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 28px 0;
+}
+.examples p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+#cleaner details {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+#cleaner summary {
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+#cleaner details p {
+  margin-top: 12px;
+  max-width: 76ch;
+}
+@media (max-width: 920px) {
+  .red-intro {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .examples {
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .examples {
+    grid-template-columns: 1fr;
+    padding: 22px 0;
+    gap: 16px;
+  }
+  #drop {
+    padding: 20px 10px 26px;
+  }
+  #drop .art {
+    width: 120px;
+  }
+  .start-buttons {
+    gap: 7px;
+  }
+  #cleaner .start-buttons button {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .start-buttons {
+    flex-direction: column;
+  }
+}

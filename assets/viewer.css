@@ -1,0 +1,290 @@
+.viewer .examples i {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--tint);
+  color: var(--link);
+}
+.viewer .examples > div:last-child i,
+.viewer .checked {
+  color: light-dark(#116846, #88ebca);
+  background: light-dark(#e3f6ef, #1c3734);
+}
+.viewer .summary,
+#batch,
+.naming,
+.file-head,
+.result,
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.viewer .summary {
+  justify-content: space-between;
+}
+#progress:not(:empty) {
+  padding: 12px 0;
+}
+.naming {
+  gap: 8px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.naming input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--link);
+  margin: 0;
+}
+#copies {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#copies:not(:empty) {
+  margin: 16px 0 24px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#copies li {
+  --pad: clamp(16px, 2.5vw, 28px);
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#copies .file-head,
+.result {
+  padding: 20px var(--pad);
+  background: var(--band);
+}
+.file-head {
+  flex-wrap: nowrap;
+  gap: 16px;
+}
+.file-head canvas {
+  width: 88px;
+  height: 66px;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: 9px;
+  flex: none;
+}
+.file-name {
+  min-width: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+#copies small,
+.result {
+  color: var(--sub);
+  font-size: 15px;
+}
+#copies small {
+  display: block;
+}
+.file-name small {
+  margin-top: 5px;
+}
+.result {
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  justify-content: center;
+  gap: 5px;
+}
+.badge,
+.total {
+  display: inline-flex;
+  align-items: center;
+  background: var(--tint);
+  color: var(--link);
+  font-size: 14px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 7px;
+}
+.review {
+  color: light-dark(#86420f, #ffc38a);
+  background: light-dark(#fff0dd, #423023);
+}
+.inspection,
+.actions,
+#copies li > small,
+.failed span {
+  grid-column: 1/-1;
+}
+#cleaner .inspection details {
+  padding: 0 var(--pad);
+}
+#cleaner .inspection summary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  list-style: none;
+  min-height: 54px;
+}
+#cleaner .inspection summary::-webkit-details-marker {
+  display: none;
+}
+.inspection svg:first-child,
+#cleaner .inspection summary:hover {
+  color: var(--link);
+}
+.inspection summary svg:last-child {
+  margin-left: auto;
+  color: var(--sub);
+}
+.inspection details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.inspection details[open] {
+  padding-bottom: 12px !important;
+}
+.total {
+  padding: 1px 8px;
+}
+.inspection small {
+  margin-bottom: 10px;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  padding: 9px 14px;
+  font-size: 15px;
+}
+.comparison:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.comparison:nth-of-type(odd) {
+  background: var(--band);
+  border-radius: 7px;
+}
+.comparison > div:first-child {
+  font-weight: 600;
+}
+.actions {
+  border-top: 1px solid var(--line);
+  padding: 16px var(--pad);
+}
+.actions .filename,
+.actions .remove {
+  margin-left: auto;
+}
+#copies a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 650;
+  background: var(--link);
+  color: var(--paper);
+}
+#copies a:hover {
+  background: color-mix(in srgb, var(--link) 85%, var(--ink));
+}
+#copies .warning,
+#copies li > small {
+  padding: 10px var(--pad);
+  color: light-dark(#854313, #ffcb96);
+  background: light-dark(#fff3e5, #392d25);
+}
+.failed span {
+  padding: 12px var(--pad);
+  font-weight: 600;
+}
+.viewer > details + details {
+  margin-top: 18px;
+}
+@media (max-width: 800px) {
+  #copies li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #copies .file-head {
+    padding: 16px var(--pad) 12px;
+  }
+  .file-head canvas {
+    width: 68px;
+    height: 51px;
+  }
+  .result {
+    align-items: start;
+    text-align: left;
+    padding: 0 var(--pad) 16px;
+  }
+  #batch {
+    width: 100%;
+    gap: 8px;
+  }
+  #clear-images {
+    margin-left: auto;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions .filename {
+    flex-basis: 100%;
+    text-align: right;
+  }
+  #copies a {
+    margin-left: auto;
+  }
+}
+@media (max-width: 560px) {
+  .file-name {
+    font-size: 16px;
+  }
+  .file-head {
+    gap: 10px;
+  }
+  #copies .file-head small {
+    font-size: 14px;
+  }
+  #clean-all {
+    order: 3;
+    width: 100%;
+  }
+  #cleaner #clear-images {
+    padding: 8px;
+  }
+  .comparison:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .comparison > div:first-child,
+  .comparison > div:nth-child(2):last-child {
+    grid-column: 1/-1;
+  }
+  .actions > * {
+    flex: 1 1 100%;
+  }
+  .actions .filename {
+    text-align: center;
+  }
+  #cleaner .inspection summary {
+    gap: 8px;
+  }
+}
