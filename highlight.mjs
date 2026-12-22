@@ -24,6 +24,11 @@ export function renderGuide(body, file) {
       : "";
   const parser = new Marked({
     renderer: {
+      codespan({ text }) {
+        if (!/^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i.test(text))
+          return false;
+        return '<code class="hex-colour" style="--swatch:' + text + '">' + text + '</code>';
+      },
       code({ text, lang }) {
         const language =
           !lang || lang === "plaintext" ? fallback : lang.toLowerCase();
