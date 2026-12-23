@@ -1058,3 +1058,84 @@ button:focus-visible {
     font-size: 12px;
   }
 }
+
+/* Compact cards on the homepage only. */
+main > .picks ~ .block > .grid .entry:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 13px;
+  text-align: left;
+  padding: 19px;
+  align-content: center;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tone) 8%, var(--paper)), var(--paper));
+}
+main > .picks ~ .block > .grid .entry .tile {
+  grid-area: 1/1/3/2;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  align-self: center;
+}
+main > .picks ~ .block > .grid .tile svg {
+  width: 27px;
+  height: 27px;
+}
+main > .picks ~ .block > .grid .entry h3 {
+  grid-area: 1/2;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.3;
+}
+main > .picks ~ .block > .grid .entry p {
+  grid-area: 2/2;
+  margin: 0;
+  max-width: none;
+  line-height: 1.45;
+}
+main > .picks ~ .block > .grid .entry .go {
+  display: none;
+}
+main > .picks ~ .block > .grid .entry::after {
+  content: '→';
+  grid-area: 1/3/3/4;
+  align-self: center;
+  color: var(--link);
+  font-size: 20px;
+}
+main > .picks ~ .block > .grid .entry:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  main > .picks ~ .block > .grid {
+    grid-template-columns: 1fr;
+  }
+  main > .picks ~ .block > .grid .entry:not([hidden]) {
+    padding: 16px 12px;
+    gap: 4px 10px;
+  }
+  main > .picks ~ .block > .grid .entry .tile {
+    width: 38px;
+    height: 38px;
+  }
+  main > .picks ~ .block > .grid .entry::after {
+    content: '›';
+  }
+  main > .picks ~ .block > .grid:has(.entry:not([hidden])) {
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--band);
+  }
+  main > .picks ~ .block > .grid .entry:not([hidden]) {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  main > .picks ~ .block > .grid .entry:not([hidden]) ~ .entry:not([hidden]) {
+    border-top: 1px solid var(--line);
+  }
+  main > .picks ~ .block > .grid .entry:focus-visible {
+    outline-offset: -3px;
+  }
+}
