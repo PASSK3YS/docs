@@ -14,10 +14,12 @@ import { changelog } from "./changelog.mjs";
 import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
-const styleVersion = createHash("sha256")
-  .update(read("assets/site.css"))
-  .digest("hex")
-  .slice(0, 12);
+const toolAssets = new Map(
+  ["assets/site.css", "assets/tool-filters.js"].map((file) => [
+    file,
+    createHash("sha256").update(read(file)).digest("hex").slice(0, 12),
+  ]),
+);
 const ask = read("ask.html");
 const escape = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -67,7 +69,9 @@ function page(path, title, content, metadata) {
     .replace(/(href|src)="\/([^"]*)"/g, (_, attr, url) => {
       links.add(url.split("#")[0]);
       // Keep the local link check above independent of the cache key.
-      if (path === "" && url === "assets/site.css") url += "?v=" + styleVersion;
+      if ((path === "" || path === "tools") && toolAssets.has(url)) {
+        url += "?v=" + toolAssets.get(url);
+      }
       return attr + '="' + base + url + '"';
     });
   if (!missing) mkdirSync("dist/" + path, { recursive: true });
