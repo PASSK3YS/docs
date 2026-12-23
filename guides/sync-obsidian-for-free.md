@@ -16,7 +16,7 @@ Git saves snapshots of your work. A **commit** saves a snapshot locally, **push*
 - Make a separate copy of your vault first. Keep the working folder outside OneDrive, Dropbox and iCloud Drive, and avoid running another sync service on the same vault.
 - **Check what you’re comfortable uploading.** A private repository limits access, but your files aren’t end-to-end encrypted. The host can read them. Deleted notes and attachments can remain in Git history. Keep passwords, access tokens and anything you don’t want stored there outside the vault.
 
-On Linux, the [Git plugin’s installation notes](https://publish.obsidian.md/git-doc/Installation) recommend avoiding Flatpak and Snap because the app can have trouble reaching Git. The AppImage is an option.
+On Linux, the [Git plugin’s installation notes](https://publish.obsidian.md/git-doc/Installation) recommend the AppImage. Flatpak can access Git, but limits which files Obsidian can reach. Snap can prevent Obsidian from accessing Git itself.
 
 ## 1. Create a private repository
 
@@ -130,20 +130,32 @@ The plugin author [warns that mobile support is unstable](https://publish.obsidi
 
 1. Finish syncing on your computer. Create an empty local vault on your phone. On iPhone, leave **Store in iCloud** off.
 2. Install and enable the same Git plugin. Under **Settings → Git → Identity**, enter your username and save a [personal access token](#signing-in) as a secret. Mobile requires HTTPS.
-3. Open the command palette and run **Git: Clone existing remote repo**. Paste the HTTPS clone URL. Choose the vault root as the destination. If asked whether the remote contains `.obsidian`, choose **No** for a repository created with this guide.
-4. Keep Obsidian open until prompted to restart. Reopen the vault and repeat the two-way test before editing important notes.
+3. Open the command palette and run **Git: Clone an existing remote repo**. Paste the HTTPS clone URL. Choose the vault root as the destination. If asked whether the remote contains `.obsidian`, choose **No** for a repository created with this guide.
+4. Keep Obsidian open until prompted to restart. Reopen the vault and go to **Settings → Git → Identity**.
+5. Fill in **Repository author name** and **Repository author email**. These identify your commits and are separate from your sign-in details. Mobile Git needs both fields because it can’t use your computer’s Git settings. You can use your account’s private commit email.
+6. Repeat the [two-way test](#check-both-directions) before editing important notes.
 
 ## If something goes wrong
 
 ### A push was rejected
 
-Check the repository for changes from another device. Pull first, then try syncing again. If you accidentally created a README online and Git reports unrelated histories, clone the repository into a new folder and copy your notes and `.gitignore` into it. Leave the old `.git` folder behind. Review the files before committing. Avoid force pushing.
+If Git says **fetch first** or **non-fast-forward**, another device may have uploaded changes. Pause automatic sync on both devices and back up your vault. On the computer where the push failed, run `git status` in the vault. Save any uncommitted edits in a commit before continuing. If a merge or rebase is already in progress, follow the instructions in `git status` instead of starting another pull.
+
+If both devices have made commits, a plain pull can stop because the branches have diverged. For the `main` branch and `origin` remote used in this guide, run this on your computer to merge the two histories.
+
+```sh
+git pull --no-rebase origin main
+```
+
+If an editor opens, save the suggested merge message and close the editor. If Git reports conflicts, [resolve them](#two-devices-changed-the-same-note) before pushing. Otherwise, once the pull succeeds, check your notes and run `git push -u origin main`. Pull on the other device before resuming automatic sync.
+
+If you accidentally created a README online and Git reports unrelated histories, clone the repository into a new folder and copy your notes and `.gitignore` into it. Leave the old `.git` folder behind. Review the files before committing. Avoid force pushing.
 
 ### Two devices changed the same note
 
 Pause automatic sync on both devices and copy both versions somewhere safe. On the computer reporting the conflict, run `git status` in the vault. Open the listed note in a text editor. Keep the text you want from both versions and remove the marker lines beginning with `<<<<<<<`, `=======` and `>>>>>>>`.
 
-For a normal merge, run `git add "Note name.md"` for each resolved file, using its actual path. Run `git status` again. Once all conflicts are resolved, run `git commit -m "Resolve note conflict"`, then `git push`. Pull on the other device and check the note before turning automatic sync back on.
+For a normal merge, run `git add "Note name.md"` for each resolved file, using its actual path. Run `git status` again. Once all conflicts are resolved, run `git commit -m "Resolve note conflict"`, then `git push -u origin main` for the setup in this guide. Pull on the other device and check the note before turning automatic sync back on.
 
 ### Notes are missing
 
