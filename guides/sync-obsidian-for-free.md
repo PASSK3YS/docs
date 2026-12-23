@@ -1,22 +1,45 @@
 ---
 title: Sync Obsidian notes for free with GitHub or GitLab
-description: Put your vault in a private repository, connect another device and check that changes travel both ways.
+description: Set up Git on Windows, macOS or Linux, reconnect an existing vault and check that notes sync both ways.
 category: Obsidian
 ---
 
 An Obsidian vault is a folder of files. You can use Git to send a copy of those files to a private repository on GitHub or GitLab, then pick up where you left off on another computer. Both services offer free accounts. You only need one.
 
-**Already have your notes on GitHub or GitLab?** If you’ve reinstalled Obsidian or changed computers, [reconnect your existing vault](#reconnect-a-vault-or-add-another-computer). You can skip the first upload.
+**Already have your notes on GitHub or GitLab?** After [setting up your computer](#set-up-your-computer), [reconnect your existing vault](#reconnect-a-vault-or-add-another-computer). You can skip the first upload.
 
 Git saves snapshots of your work. A **commit** saves a snapshot locally, **push** uploads it and **pull** brings down changes. There’s no live editing, so finish syncing on one device before moving to another.
 
 ## Before you start
 
-- Install [Obsidian](https://obsidian.md/download) and [Git](https://git-scm.com/downloads) on each computer. Open a terminal and run `git --version` to check Git is available. On Windows you can use Git Bash.
 - Make a separate copy of your vault first. Keep the working folder outside OneDrive, Dropbox and iCloud Drive, and avoid running another sync service on the same vault.
 - **Check what you’re comfortable uploading.** A private repository limits access, but your files aren’t end-to-end encrypted. The host can read them. Deleted notes and attachments can remain in Git history. Keep passwords, access tokens and anything you don’t want stored there outside the vault.
 
-On Linux, the [Git plugin’s installation notes](https://publish.obsidian.md/git-doc/Installation) recommend the AppImage. Flatpak can access Git, but limits which files Obsidian can reach. Snap can prevent Obsidian from accessing Git itself.
+## Set up your computer
+
+Install [Obsidian](https://obsidian.md/download) on each computer. Choose [Windows](#windows), [macOS](#macos) or [Linux](#linux) below. Once Git is installed, the same commands work on all three.
+
+### Windows
+
+1. Install [Git for Windows](https://git-scm.com/install/windows). Keep **Git Credential Manager** enabled and allow Git to run from the command line and other applications.
+2. Open **Git Bash** from the Start menu and run `git --version`. You should see a version number. Restart Obsidian if it was open during installation.
+3. When a step asks you to open a terminal in a folder, open that folder in File Explorer, right-click empty space and choose **Open Git Bash here**. On Windows 11 you may need **Show more options** first.
+
+For GitHub, follow the browser sign-in prompt on your first HTTPS clone, pull or push. [Git Credential Manager](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git) can remember the sign-in for Obsidian.
+
+### macOS
+
+1. Press **Cmd + Space**, type **Terminal** and press Return. Run `git --version`. If you see a version number, Git is ready.
+2. If macOS offers to install the Command Line Tools, accept the prompt. You can also run `xcode-select --install` to [start the installation](https://git-scm.com/install/mac). Once it finishes, run `git --version` again.
+3. To work in a folder, type `cd` followed by a space, [drag the folder from Finder into Terminal](https://support.apple.com/guide/terminal/drag-items-into-a-terminal-window-trml106/mac) and press Return. Run `pwd` to check the path.
+
+If Git keeps asking for your credentials and you haven’t set up another credential helper, run `git config --global credential.helper osxkeychain`. This enables [macOS Keychain](https://publish.obsidian.md/git-doc/Authentication) for your user account. Complete the first authenticated Git operation in Terminal so Keychain can save the credentials.
+
+### Linux
+
+Install [Git](https://git-scm.com/install/linux) using your distribution’s package manager. On Fedora, run `sudo dnf install git` in Konsole. Check with `git --version`. On KDE, open the folder in Dolphin and press **F4** to show the terminal panel.
+
+The [Git plugin’s installation notes](https://publish.obsidian.md/git-doc/Installation) recommend the AppImage. Flatpak can access Git, but limits which files Obsidian can reach. Snap can prevent Obsidian from accessing Git itself.
 
 ## 1. Create a private repository
 
@@ -36,7 +59,9 @@ Pick one of the following. I’ll use `obsidian-vault` as the name. Leave the re
 
 ### Signing in
 
-When Git asks you to sign in, use the browser prompt if offered. If Git asks for a username and password in the terminal, enter your username and use a personal access token as the password.
+**GitHub browser sign-in on any desktop.** If you already have working credentials, skip this. Otherwise, you can install [GitHub CLI](https://cli.github.com/) and run `gh auth login`. Choose **GitHub.com**, **HTTPS** and browser sign-in. Agree to authenticate Git if asked. Once signed in, run `gh auth setup-git --hostname github.com` and check `gh auth status`. GitLab users can skip GitHub CLI.
+
+**GitHub or GitLab over HTTPS.** When Git asks you to sign in, use the browser prompt if offered. If Git asks for a username and password in the terminal, enter your username and use a personal access token as the password.
 
 - **GitHub** offers [fine-grained tokens](https://github.com/settings/personal-access-tokens/new). Choose **Only select repositories**, select your vault and give **Contents** read and write access.
 - **GitLab** supports [personal access tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/) with the `write_repository` scope. This can cover other repositories your account can write to.
@@ -90,12 +115,26 @@ Refresh the repository in your browser. Check that it’s **Private**, open a no
 
 ## Reconnect a vault or add another computer
 
-If the original vault folder is still on your computer, open a terminal inside it and run `git remote -v`. If it already points to the right repository, open that folder as a vault and continue to step 3. Back up any unsynced edits before pulling.
+### If the folder is still on your computer
 
-If you only have the online copy, or you’re setting up another computer, install Git and Obsidian first.
+Back up your vault. Open [Git Bash](#windows), [Terminal](#macos) or your [Linux terminal](#linux) in the vault folder and run these checks.
+
+```sh
+git rev-parse --show-toplevel
+git remote -v
+git status
+```
+
+Check that the first command shows your vault folder and that `origin` points to your repository. If either is wrong, stop and check which folder you opened. If you see local changes, review and commit them before pulling.
+
+For a clean vault with a tracking branch, run `git pull --ff-only`. This uses your existing branch, whether it’s called `main`, `master` or something else. If Git asks you to [sign in](#signing-in), finish that step in the terminal. If the pull succeeds, choose **Open folder as vault** in Obsidian and [continue to step 3](#3-sync-from-obsidian). If the branches have diverged, see [how to merge changes](#a-push-was-rejected).
+
+### If you need a fresh copy
+
+Follow the [setup steps for your computer](#set-up-your-computer) first.
 
 1. On GitHub choose **Code → HTTPS**. On GitLab choose **Code → Clone with HTTPS**. Copy the URL ending in `.git`.
-2. Open a terminal in the folder where you want to keep the vault, such as Documents. Choose a location where `ObsidianVault` doesn’t already exist.
+2. Open a terminal in the folder where you want to keep the vault, outside any synced Documents folder. Choose a location where `ObsidianVault` doesn’t already exist.
 3. Replace `YOUR_HTTPS_URL` below and run the commands. Follow the [sign-in steps](#signing-in) if prompted.
 
 ```sh
@@ -141,7 +180,7 @@ The plugin author [warns that mobile support is unstable](https://publish.obsidi
 
 If Git says **fetch first** or **non-fast-forward**, another device may have uploaded changes. Pause automatic sync on both devices and back up your vault. On the computer where the push failed, run `git status` in the vault. Save any uncommitted edits in a commit before continuing. If a merge or rebase is already in progress, follow the instructions in `git status` instead of starting another pull.
 
-If both devices have made commits, a plain pull can stop because the branches have diverged. For the `main` branch and `origin` remote used in this guide, run this on your computer to merge the two histories.
+If both devices have made commits, a plain pull can stop because the branches have diverged. Check the branch with `git branch --show-current`. If your branch has a different name, such as `master`, replace `main` with that name in the pull and push commands below. For the `main` branch and `origin` remote used in this guide, run this on your computer to merge the two histories.
 
 ```sh
 git pull --no-rebase origin main
