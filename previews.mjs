@@ -4,15 +4,16 @@ import { createHash } from "node:crypto";
 
 const origin = "https://docs.colfer.net";
 const summaries = {
-  "": "Browse Kieran’s privacy guides, browser tools and software recommendations for Standard Notes, Proton Mail and Discord.",
+  "": "Browse Kieran’s privacy guides, browser tools and software recommendations for Standard Notes, Proton Mail, Discord and Obsidian.",
   changelog: "Follow recent additions and improvements to the guides, tools and recommendations on docs.colfer.net.",
-  docs: "Find step-by-step guides, templates and filters for Standard Notes, Proton Mail and Discord.",
+  docs: "Find step-by-step guides, templates and filters for Standard Notes, Proton Mail, Discord and Obsidian.",
   tools:
     "Search tools for privacy, images, Standard Notes and Proton Mail, or browse everyday utilities.",
   "docs/standard-notes":
     "Learn how to use the Authenticator editor, add images to Listed posts, share a subscription and customise Standard Notes.",
   "docs/proton-mail":
     "Set up Sieve filters for gaming mail, GitHub notifications, newsletters and receipts in Proton Mail.",
+  "docs/obsidian": "Sync your Obsidian vault for free with GitHub or GitLab and reconnect it on another device.",
   "docs/discord":
     "Build a Discord bot on Cloudflare Workers and explore moderation patterns for spotting spam, fake support messages and suspicious links.",
   recommendations:
