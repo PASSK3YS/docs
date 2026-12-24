@@ -20,11 +20,11 @@ let active=notes[0],view='Notes';
 function matches(n,v){if(v==='Archived')return !!n.arch;if(n.arch)return false;return v==='Notes'||v===n.tag||(v==='Pinned'&&n.pin)||(v==='Untagged'&&!n.tag)}
 function draw(){
 q('.lineup b').textContent=view;
-filters.forEach(f=>{f.setAttribute('aria-pressed',String(view===f.dataset.filter));f.querySelector('small').textContent=notes.filter(n=>matches(n,f.dataset.filter)).length});
+filters.forEach(f=>{f.classList.toggle('selected',view===f.dataset.filter);f.setAttribute('aria-pressed',String(view===f.dataset.filter));f.querySelector('small').textContent=notes.filter(n=>matches(n,f.dataset.filter)).length});
 const items=notes.filter(n=>matches(n,view)&&(n.name+' '+n.body).toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin));
 results.replaceChildren();
 for(const n of items){
-const b=document.createElement('button');b.setAttribute('aria-pressed',String(n===active));
+const b=document.createElement('button');b.className='content-list-item border-l-2';b.classList.toggle('selected',n===active);b.setAttribute('aria-pressed',String(n===active));
 for(const [k,v] of [['b',n.name||'Untitled'],['span',n.body||'Empty note'],['small',[n.pin?'Pinned':'',n.date,n.tag].filter(Boolean).join(' · ')]]){const el=document.createElement(k);el.textContent=v;b.append(el)}
 b.onclick=()=>openNote(n);results.append(b)}
 if(!items.length){const p=document.createElement('p');p.textContent=view==='Files'?'No sample files':'No matching notes';results.append(p)}
@@ -32,7 +32,7 @@ q('.pin').setAttribute('aria-pressed',String(!!active.pin));q('.archive').setAtt
 q('.archive').setAttribute('aria-label',active.arch?'Restore note':'Archive note');
 q('output').textContent=(active.body.match(/\S+/g)||[]).length+' words · '+active.body.length+' characters';
 }
-function openNote(n){active=n;title.value=n.name;body.value=n.body;q('.category span').textContent=n.tag||'Untagged';app.classList.remove('showlist','showfolders');draw()}
+function openNote(n){active=n;title.value=n.name;body.value=n.body;q('.category span').textContent=n.tag||'Untagged';app.classList.remove('showlist','showfolders');draw();app.dispatchEvent(new Event('preview-note-opened'))}
 function filter(v){view=v;search.value='';app.classList.remove('showfolders');draw()}
 filters.forEach(f=>f.onclick=()=>filter(f.dataset.filter));
 search.oninput=draw;

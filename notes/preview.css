@@ -18,6 +18,8 @@
 #snKC .actions button{background:var(--link);color:var(--paper);font-weight:700}
 #snKC .app{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;border-radius:5px;box-shadow:0 0 0 3px #8882;--sel:color-mix(in srgb,var(--tone) 15%,var(--side))}
 #snKC .app *{box-sizing:border-box}
+#snKC .search > span{display:flex;align-items:center}
+#snKC #editor-content,#snKC #plain-editor{display:flex;flex:1;min-width:0;flex-direction:column}
 #snKC .app button,#snKC .app input,#snKC .app textarea{font:inherit;color:inherit;border:0;background:none;min-height:0;min-width:0;padding:0;border-radius:0}
 #snKC .app button{display:flex;align-items:center;text-align:left;gap:8px;padding:8px;border-radius:5px}
 #snKC .app button:hover,#snKC .app button[aria-pressed=true]{background:var(--sel);box-shadow:none}
@@ -38,7 +40,7 @@
 #snKC .search{margin:5px 10px 12px;background:var(--side);padding:7px 9px;border:1px solid var(--line);border-radius:6px}
 #snKC .app input::placeholder,#snKC .app textarea::placeholder{color:inherit;opacity:.65}
 #snKC .app .results button{display:block;width:100%;padding:12px 14px;border-radius:0;border-top:1px solid var(--line)}
-#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--note-indicator,var(--tone))}
+#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--tone)}
 #snKC .results span,#snKC .results b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #snKC .results span{opacity:.8;margin:3px 0;font-size:12px}
 #snKC .results small{font-size:11px;opacity:.8}

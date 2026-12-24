@@ -274,7 +274,7 @@ for (const [path, title] of Object.entries({
       ? back("/", "Overview")
       : back("/tools/", "Tools");
   const content = read(path + ".html").replace(
-    /\{\{preview-(css|html|js)\}\}/g,
+    /\{\{preview-(css|html|js|frame\.css)\}\}/g,
     (_, ext) => read("notes/preview." + ext),
   );
   page(

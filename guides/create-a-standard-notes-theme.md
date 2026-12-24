@@ -20,7 +20,7 @@ To design your own theme from scratch, choose **Blank** under **Starting palette
 
 Open **Contrast** and check the results. Pay particular attention to the smaller text, such as dates and note previews. If you see a button offering to improve the text colours, try it and check the preview again.
 
-If you already know CSS, you can add your own rules under **CSS**. The builder adds them at the end of the stylesheet. The preview only understands some rules and the contrast checks use the palette, so check any custom styles in Standard Notes too.
+If you already know CSS, you can add your own rules under **CSS**. The builder adds them at the end of the stylesheet. The full preview applies your CSS to the sample interface as you type. On a phone, select **Expand** for more space. Try selecting another note or hovering over a tag. Select **Plain Text** in the preview to see the editor menu and switch to a read-only rich text sample. The preview blocks remote fonts, images and imports, but keeps them in the exported CSS. Check other screens and plugins in Standard Notes. Contrast checks use the palette colours.
 
 ## 2. Save an editable copy
 

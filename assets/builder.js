@@ -57,6 +57,67 @@ function createThemeBundle(css, name, id, url, version, dockIcon) {
   });
 }
 
+function setupEditorPicker(app, demo) {
+  // Swap editors so selectors such as :has(#note-text-editor) only match
+  // when the plain text editor is actually in the preview.
+  const picker = demo.querySelector(".editor-picker");
+  app.querySelector(".editor-name").replaceWith(picker);
+  const trigger = picker.querySelector("button");
+  const options = demo.getElementById("editor-options");
+  const [plainOption, richOption] = options.querySelectorAll("button");
+  const plain = demo.getElementById("plain-editor");
+  const rich = demo.createElement("div");
+  rich.id = "blocks-editor";
+  rich.setAttribute("aria-label", "Read-only rich text sample");
+  function showMenu(open) {
+    options.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  }
+  trigger.onclick = () => showMenu(options.hidden);
+  demo.addEventListener("click", event => {
+    if (!picker.contains(event.target)) showMenu(false);
+  });
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      showMenu(false);
+      trigger.focus();
+    }
+  });
+  function renderBlocks() {
+    const text = plain.querySelector("textarea").value;
+    rich.replaceChildren();
+    for (const [i, part] of text.split(/\n{2,}/).entries()) {
+      const [first, ...lines] = part.split("\n");
+      const heading = demo.createElement(i && lines.length ? "h2" : "p");
+      heading.textContent = first;
+      rich.append(heading);
+      if (lines.length) {
+        const list = demo.createElement("ul");
+        for (const line of lines) {
+          const item = demo.createElement("li");
+          item.textContent = line.replace(/^[☑☐]\s*/, "");
+          list.append(item);
+        }
+        rich.append(list);
+      }
+    }
+  }
+  function chooseEditor(useRich) {
+    if (useRich) renderBlocks();
+    demo.getElementById("editor-content").replaceChildren(useRich ? rich : plain);
+    trigger.textContent = useRich ? "Rich text" : "Plain Text";
+    plainOption.setAttribute("aria-pressed", String(!useRich));
+    richOption.setAttribute("aria-pressed", String(useRich));
+    showMenu(false);
+    trigger.focus();
+  }
+  plainOption.onclick = () => chooseEditor(false);
+  richOption.onclick = () => chooseEditor(true);
+  app.addEventListener("preview-note-opened", () => {
+    if (rich.isConnected) renderBlocks();
+  });
+}
+
 function initBuilder(app) {
   const themes = [
     {
@@ -181,6 +242,7 @@ function initBuilder(app) {
   }
   function panel(name) {
     expandPreview(false);
+    stage.classList.toggle("editing-css", name === "custom");
     for (const tab of panels) {
       const active = name === tab.dataset.panel;
       tab.setAttribute("aria-pressed", String(active));
@@ -328,55 +390,40 @@ function initBuilder(app) {
     ].join("\n");
   }
 
-  // Keep user CSS as text. Never attach it to the document.
+  // Export and preview the same CSS. Keep it out of the builder document.
   function fullCSS() {
     const base = stylesheet(state);
     return state.customCSS
       ? base + "\n/* Custom CSS */\n" + state.customCSS + "\n"
       : base;
   }
-  function previewState() {
-    if (!state.customCSS || !window.CSSStyleSheet?.prototype.replaceSync)
-      return state;
-    const preview = { ...state };
-    const map = {
-      "background-color": "bg",
-      "editor-background-color": "bg",
-      "secondary-background-color": "side",
-      "foreground-color": "fg",
-      "editor-foreground-color": "body",
-      "info-color": "tone",
-      "border-color": "line",
-      "contrast-background-color": "sel",
-      "input-placeholder-color": "muted",
-      "success-color": "success",
-      "warning-color": "warning",
-      "danger-color": "danger",
-    };
-    try {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(state.customCSS);
-      for (const rule of sheet.cssRules) {
-        if (rule.selectorText === "#notes-scrollable .content-list-item.selected") {
-          // CSSOM normalises hex border colours to rgb() or rgba().
-          const colour = rule.style.borderInlineStartColor || rule.style.borderLeftColor;
-          if (/^(?:#[0-9a-f]{3,8}|rgba?\([\d.,% /]+\)|[a-z]+)$/i.test(colour))
-            preview.noteIndicator = colour;
-          continue;
-        }
-        if (rule.selectorText !== ":root") continue;
-        for (const [name, key] of Object.entries(map)) {
-          const value = rule.style
-            .getPropertyValue("--sn-stylekit-" + name)
-            .trim();
-          if (/^#[0-9a-f]{6}$/i.test(value)) preview[key] = value;
-        }
-      }
-    } catch {
-      return state;
-    }
-    return preview;
-  }
+  const demo = app.ownerDocument;
+  const themeSheet = demo.createElement("style");
+  demo.head.append(themeSheet);
+
+  setupEditorPicker(app, demo);
+  demo.addEventListener("securitypolicyviolation", () => {
+    el("blocked-preview").hidden = false;
+  });
+
+  // Resolve theme variables in the isolated preview. Only computed colours
+  // cross back to the compact palette and status buttons, never raw CSS.
+  const colourNames = {
+    bg: "editor-background", line: "border", side: "secondary-background", fg: "foreground",
+    body: "editor-foreground", tone: "info", sel: "contrast-background",
+    muted: "input-placeholder", success: "success", warning: "warning", danger: "danger",
+  };
+  const probes = demo.createElement("div");
+  probes.hidden = true;
+  demo.body.append(probes);
+  const samples = Object.entries(colourNames).map(([key, name]) => {
+    const probe = demo.createElement("span");
+    probe.hidden = true;
+    probe.style.color = `var(--sn-stylekit-${name}-color)`;
+    probes.append(probe);
+    return [key, probe];
+  });
+
   function parseProject(text, draft = false) {
     const data = JSON.parse(text);
     if (
@@ -687,26 +734,28 @@ function initBuilder(app) {
   };
   function showPreview() {
     el("compare-note").hidden = !compare;
-    const s = compare ? initial(state.preset) : previewState();
-    for (const key of Object.keys(fields))
-      app.style.setProperty("--" + key, s[key]);
-    app.style.setProperty("--note-indicator", s.noteIndicator ?? s.tone);
-    app.style.setProperty("--editor-font", fonts[s.font]);
-    app.style.setProperty("--on-tone", ink(s.tone));
-    for (const key of Object.keys(units))
-      app.style.setProperty(
-        "--" + (key === "size" ? "editor-size" : key),
-        s[key] + units[key],
-      );
-    for (const badge of el("samples").children) {
-      const color = s[badge.dataset.sample];
-      Object.assign(badge.style, {
-        backgroundColor: color,
-        color: ink(color),
-        borderRadius: s.radius + "px",
-      });
+    const s = compare ? initial(state.preset) : state;
+    const css = compare ? stylesheet(s) : fullCSS();
+    if (themeSheet.textContent !== css) {
+      el("blocked-preview").hidden = true;
+      themeSheet.textContent = css;
     }
-    el("mini").style.cssText = app.style.cssText;
+    const mini = el("mini");
+    for (const [key, probe] of samples) {
+      const color = demo.defaultView.getComputedStyle(probe).color;
+      mini.style.setProperty("--" + key, color);
+      const badge = el("samples").querySelector(`[data-sample="${key}"]`);
+      if (!badge) continue;
+      // A computed colour can be rgb(), hsl(), or a wide-gamut colour.
+      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      const hex = rgb ? "#" + rgb.slice(1).map(n => Number(n).toString(16).padStart(2, "0")).join("") : s[key];
+      badge.style.backgroundColor = color;
+      badge.style.color = ink(hex);
+      badge.style.borderRadius = s.radius + "px";
+    }
+    mini.style.setProperty("--editor-font", fonts[s.font]);
+    for (const key of Object.keys(units))
+      mini.style.setProperty("--" + (key === "size" ? "editor-size" : key), s[key] + units[key]);
     el("compare").setAttribute("aria-pressed", String(compare));
     el("compare").textContent = compare ? "Show custom" : "Show original";
     document.querySelector(".stage-bar h2").textContent = compare

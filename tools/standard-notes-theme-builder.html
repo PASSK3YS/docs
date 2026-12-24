@@ -1,6 +1,21 @@
-<style>
-{{preview-css}}
-</style>
+<template id="preview-template">
+  <style>
+    @layer sample {
+      {{preview-css}}
+      {{preview-frame.css}}
+    }
+  </style>
+  <div id="snKC">{{preview-html}}</div>
+  <div class="editor-picker">
+    <button aria-expanded="false" aria-controls="editor-options" aria-label="Choose preview editor">Plain Text</button>
+    <div id="editor-options" data-popover hidden>
+      <div class="overflow-y-auto">
+        <button aria-pressed="true">Plain Text</button>
+        <button aria-pressed="false">Rich text sample</button>
+      </div>
+    </div>
+  </div>
+</template>
 <link rel="stylesheet" href="/assets/builder.css">
 <div id="studio">
   <div class="workbar"><h1>Standard Notes <span>Theme Builder</span></h1>
@@ -30,7 +45,8 @@
           <button data-pick="body" aria-label="Edit body text colour">Take the early train and walk along the river.</button>
         </div>
       </div>
-      <div id="snKC">{{preview-html}}</div>
+      <iframe id="snKC" title="Interactive Standard Notes theme preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <p id="blocked-preview" hidden>External resources are blocked in this preview. Your exported CSS still includes the original links.</p>
       <div class="below"><div id="samples" aria-label="Edit status colours">
         <button data-sample="tone">Info</button><button data-sample="success">Success</button>
         <button data-sample="warning">Warning</button><button data-sample="danger">Danger</button>
@@ -88,7 +104,7 @@
         <p>Write complete rules here. They go after the generated styles, so you can override them without losing edits when you change palettes.</p>
         <textarea id="custom-css" rows="8" maxlength="65536" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder=":root {&#10;  --sn-stylekit-info-color: #d95f86;&#10;}"></textarea>
         <button id="example-css">Insert example</button>
-        <p>The preview recognises common six-digit hex colours in <code>:root</code> and the selected note’s left border colour. Other rules are exported as written. Contrast checks use the palette only.</p>
+        <p>The full preview applies CSS to sample notes. Select <strong>Plain Text</strong> in the preview to try rich text or style the menu. Remote fonts, images and imports are blocked here. Check other screens and plugins in Standard Notes. Contrast checks use the palette only.</p>
         <label for="combined-css">Full theme CSS</label>
         <textarea id="combined-css" rows="9" readonly spellcheck="false"></textarea>
         <button id="copy-combined">Copy full CSS</button>
@@ -138,8 +154,24 @@
 <script src="/assets/fflate.js"></script>
 <script src="/assets/builder.js"></script>
 <script>
-(()=>{
-{{preview-js}}
-initBuilder(app);
+(() => {
+  const frame = document.getElementById("snKC");
+  function startDemo(document) {
+    {{preview-js}}
+    return app;
+  }
+  // Only static markup goes into srcdoc. Scripts, network access and navigation
+  // outside the frame stay disabled, even when opening a third-party project.
+  frame.addEventListener("load", () => {
+    const doc = frame.contentDocument;
+    const template = document.getElementById("preview-template");
+    const content = doc.importNode(template.content, true);
+    doc.head.append(content.querySelector("style"));
+    doc.body.append(content);
+    initBuilder(startDemo(doc));
+  }, { once: true });
+  frame.srcdoc = `<!doctype html><html lang="en"><head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+    <title>Theme preview</title></head><body></body></html>`;
 })();
 </script>
