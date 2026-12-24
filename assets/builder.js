@@ -1,3 +1,36 @@
+function createThemeBundle(css, name, id, url) {
+  const { zipSync, strToU8 } = fflate;
+  const manifest = {
+    identifier: "custom.theme." + id,
+    name,
+    version: "1.0.1",
+    description: name + " theme for Standard Notes",
+    content_type: "SN|Theme",
+    area: "themes",
+    main: "theme.css",
+    url: new URL("theme.css", url).href,
+    latest_url: new URL("ext.json", url).href,
+    download_url: new URL("theme.zip", url).href,
+  };
+  const files = {
+    "theme.css": strToU8(css),
+    "ext.json": strToU8(JSON.stringify(manifest, null, 2)),
+  };
+  // Desktop reads sn.main from the extracted package and otherwise opens index.html.
+  const desktop = {
+    name: manifest.identifier,
+    version: manifest.version,
+    sn: { main: manifest.main },
+  };
+  return zipSync({
+    ...files,
+    "theme.zip": zipSync({
+      ...files,
+      "package.json": strToU8(JSON.stringify(desktop, null, 2)),
+    }),
+  });
+}
+
 function initBuilder(app) {
   const themes = [
     {
@@ -754,7 +787,7 @@ function initBuilder(app) {
       name = state.name.trim() || "My theme";
     const latest = link.value;
     try {
-      const { zipSync, strToU8 } = fflate;
+      const { strToU8 } = fflate;
       const bytes = await crypto.subtle.digest("SHA-256", strToU8(latest));
       if (
         latest !== link.value ||
@@ -765,23 +798,7 @@ function initBuilder(app) {
       const id = Array.from(new Uint8Array(bytes, 0, 12), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-      const manifest = {
-        identifier: "custom.theme." + id,
-        name,
-        version: "1.0.0",
-        description: name + " theme for Standard Notes",
-        content_type: "SN|Theme",
-        area: "themes",
-        main: "theme.css",
-        url: new URL("theme.css", url).href,
-        latest_url: latest,
-        download_url: new URL("theme.zip", url).href,
-      };
-      const files = {
-        "theme.css": strToU8(css),
-        "ext.json": strToU8(JSON.stringify(manifest, null, 2)),
-      };
-      const bundle = zipSync({ ...files, "theme.zip": zipSync(files) });
+      const bundle = createThemeBundle(css, name, id, url);
       download("-hosting.zip", bundle, "application/zip");
       feedback.textContent =
         "Package ready. Publish the three files before using your install link.";
