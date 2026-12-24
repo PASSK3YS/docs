@@ -9,12 +9,26 @@ function hostingZipFilename(name) {
   return (reserved ? "_" : "") + base + ".zip";
 }
 
-function createThemeBundle(css, name, id, url, dockIcon) {
+function validThemeVersion(value) {
+  return typeof value === "string" &&
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value) &&
+    value.split(".").every((part) => Number.isSafeInteger(Number(part)));
+}
+
+function nextThemeVersion(value) {
+  if (!validThemeVersion(value)) return;
+  const [major, minor, patch] = value.split(".");
+  const next = Number(patch) + 1;
+  if (Number.isSafeInteger(next)) return [major, minor, next].join(".");
+}
+
+function createThemeBundle(css, name, id, url, version, dockIcon) {
+  if (!validThemeVersion(version)) throw Error("Invalid theme version");
   const { zipSync, strToU8 } = fflate;
   const manifest = {
     identifier: "custom.theme." + id,
     name,
-    version: "1.0.2",
+    version,
     description: name + " theme for Standard Notes",
     content_type: "SN|Theme",
     area: "themes",
@@ -218,6 +232,7 @@ function initBuilder(app) {
   }
   const initial = (preset) => ({
     version: 1,
+    themeVersion: "1.0.0",
     name: "My theme",
     customCSS: "",
     preset,
@@ -339,7 +354,7 @@ function initBuilder(app) {
     }
     return preview;
   }
-  function parseProject(text) {
+  function parseProject(text, draft = false) {
     const data = JSON.parse(text);
     if (
       data?.version !== 1 ||
@@ -353,8 +368,14 @@ function initBuilder(app) {
       throw Error();
     if (typeof data.font !== "string" || !Object.hasOwn(fonts, data.font))
       throw Error();
+    // Old projects predate version selection. Start at the last fixed export version.
+    const { themeVersion = "1.0.2" } = data;
+    // Tab drafts can contain a partially typed version.
+    if (typeof themeVersion !== "string" || themeVersion.length > 50 ||
+        (!draft && !validThemeVersion(themeVersion))) throw Error();
     const clean = {
       version: 1,
+      themeVersion,
       name: data.name,
       preset: data.preset,
       customCSS: data.customCSS ?? "",
@@ -431,6 +452,15 @@ function initBuilder(app) {
   el("preset").onchange = (e) =>
     change({ preset: e.target.value, ...palette(e.target.value) });
   el("theme-name").oninput = (e) => change({ name: e.target.value }, "name");
+  const versionField = el("theme-version");
+  const increaseVersion = el("increase-version");
+  versionField.oninput = () => change({ themeVersion: versionField.value }, "themeVersion");
+  increaseVersion.onclick = () => {
+    const next = nextThemeVersion(state.themeVersion);
+    if (!next) return;
+    change({ themeVersion: next });
+    el("version-feedback").textContent = "Theme version increased to " + next;
+  };
   el("reset-palette").onclick = () => change(palette(state.preset));
   el("generate").onclick = () => {
     const { tone } = state,
@@ -676,6 +706,13 @@ function initBuilder(app) {
     shade.setAttribute("aria-label", fields[selected] + " lightness");
     if (el("theme-name").value !== state.name)
       el("theme-name").value = state.name;
+    if (versionField.value !== state.themeVersion)
+      versionField.value = state.themeVersion;
+    const versionOK = validThemeVersion(state.themeVersion);
+    versionField.setCustomValidity(versionOK ? "" : "Use three numbers without leading zeros, such as 1.0.3.");
+    versionField.setAttribute("aria-invalid", String(!versionOK));
+    increaseVersion.disabled = !nextThemeVersion(state.themeVersion);
+    el("version-feedback").textContent = versionOK ? "" : versionField.validationMessage;
     el("preset").value = state.preset;
     el("font").value = state.font;
     for (const key of Object.keys(units)) {
@@ -719,8 +756,10 @@ function initBuilder(app) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
-  el("save-project").onclick = () =>
+  el("save-project").onclick = () => {
+    if (!versionField.reportValidity()) return;
     download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");
+  };
   el("load-project").onclick = () => el("project-file").click();
   el("project-file").onchange = async (e) => {
     const file = e.target.files[0];
@@ -786,7 +825,7 @@ function initBuilder(app) {
   el("copy-install").onclick = () =>
     copyField(link, feedback, "Install link copied.");
   el("package").onclick = async () => {
-    if (!valid()) return;
+    if (!valid() || !versionField.reportValidity()) return;
     host.oninput();
     const url = folder();
     if (!url) {
@@ -797,12 +836,13 @@ function initBuilder(app) {
     }
     const css = source.value,
       name = state.name.trim() || "My theme";
-    const latest = link.value;
+    const latest = link.value, version = state.themeVersion;
     try {
       const { strToU8 } = fflate;
       const bytes = await crypto.subtle.digest("SHA-256", strToU8(latest));
       if (
         latest !== link.value ||
+        version !== state.themeVersion ||
         css !== source.value ||
         name !== (state.name.trim() || "My theme")
       )
@@ -810,7 +850,7 @@ function initBuilder(app) {
       const id = Array.from(new Uint8Array(bytes, 0, 12), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-      const bundle = createThemeBundle(css, name, id, url, {
+      const bundle = createThemeBundle(css, name, id, url, version, {
         type: "circle",
         background_color: state.tone,
         foreground_color: ink(state.tone),
@@ -826,7 +866,7 @@ function initBuilder(app) {
   };
   try {
     const saved = sessionStorage.getItem("sn-builder-v1");
-    if (saved) state = parseProject(saved);
+    if (saved) state = parseProject(saved, true);
   } catch {
     /* A blocked or outdated draft should not disable the editor. */
   }

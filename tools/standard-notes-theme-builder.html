@@ -93,6 +93,12 @@
       </section>
       <section id="project" class="theme-export" hidden>
         <label>Theme name<input id="theme-name" type="text" maxlength="64" value="My theme" placeholder="My theme"></label>
+        <div class="actions version-controls">
+          <label>Theme version<input id="theme-version" type="text" value="1.0.0" maxlength="50" required spellcheck="false" aria-describedby="version-help version-feedback"></label>
+          <button id="increase-version" type="button">Increase version</button>
+        </div>
+        <p id="version-help">For an update, enter the version from your published <code>ext.json</code> and increase it once. Downloading keeps the version you set.</p>
+        <p id="version-feedback" role="status"></p>
         <div class="actions"><button class="download primary">Download CSS</button><button id="copy-css">Copy CSS</button></div>
         <div role="status" id="export-status"></div>
         <details><summary>View CSS</summary><textarea readonly spellcheck="false" aria-label="Generated stylesheet"></textarea></details>

@@ -22,7 +22,7 @@ If you already know CSS, you can add your own rules under **CSS**. The builder a
 
 ## 2. Save an editable copy
 
-Select **Export**, enter **Sea Glass** under **Theme name** and choose **Save project**. Keep that file on your computer. You can use **Open project** to pick up where you left off.
+Select **Export**, enter **Sea Glass** under **Theme name** and leave **Theme version** at `1.0.0` for your first release. Choose **Save project**. Keep that file on your computer. You can use **Open project** to pick up where you left off.
 
 The project file and the install file both end in `.json`. The project file is for the builder. We’ll create the install file, `ext.json`, once we know where the theme will live.
 
@@ -74,6 +74,14 @@ Send people the same **ext.json** link you just tested. You can also put it in y
 For example, you could write “Sea Glass is a dark theme for Standard Notes with mint accents. To try it, paste `https://user.github.io/sea-glass/ext.json` into **Install Custom Plugin**, then select Sea Glass under **Quick settings → Appearance**.” Remember to swap in your own link.
 
 Keep the files online after you share the link. If you move the theme, enter the new folder address in the builder, download a fresh hosting ZIP and publish all three files at the new address. Share the new install link too.
+
+## 7. Update a published theme
+
+Open your saved project and make your changes. In **Export**, check **Theme version** against the version in your published `ext.json`. Older projects start at `1.0.2` because they didn’t save a theme version.
+
+Enter the published version and select **Increase version** once. For example, `1.0.2` becomes `1.0.3`. You can also type a higher version yourself. Downloading the ZIP again keeps the same version.
+
+Save the project again. Use the same **Hosting folder URL**, download the hosting ZIP and replace all three hosted files. Open the original install link to check that it shows the new version. Standard Notes desktop uses the version to check for updates.
 
 ## If something goes wrong
 
