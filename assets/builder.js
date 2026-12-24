@@ -9,16 +9,17 @@ function hostingZipFilename(name) {
   return (reserved ? "_" : "") + base + ".zip";
 }
 
-function createThemeBundle(css, name, id, url) {
+function createThemeBundle(css, name, id, url, dockIcon) {
   const { zipSync, strToU8 } = fflate;
   const manifest = {
     identifier: "custom.theme." + id,
     name,
-    version: "1.0.1",
+    version: "1.0.2",
     description: name + " theme for Standard Notes",
     content_type: "SN|Theme",
     area: "themes",
     main: "theme.css",
+    dock_icon: dockIcon,
     url: new URL("theme.css", url).href,
     latest_url: new URL("ext.json", url).href,
     download_url: new URL("theme.zip", url).href,
@@ -809,7 +810,12 @@ function initBuilder(app) {
       const id = Array.from(new Uint8Array(bytes, 0, 12), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-      const bundle = createThemeBundle(css, name, id, url);
+      const bundle = createThemeBundle(css, name, id, url, {
+        type: "circle",
+        background_color: state.tone,
+        foreground_color: ink(state.tone),
+        border_color: state.line,
+      });
       download(hostingZipFilename(name), bundle, "application/zip");
       feedback.textContent =
         "Package ready. Select the three files inside the extracted folder and upload them together. An extra folder will break the install link.";
