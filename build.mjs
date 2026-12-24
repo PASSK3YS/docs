@@ -48,6 +48,13 @@ cpSync(zxing + "LICENSE", "dist/assets/zxing-wasm-LICENSE.txt");
 cpSync("favicon.ico", "dist/favicon.ico");
 mkdirSync("dist/assets/share", { recursive: true });
 
+const sections = {
+  docs: "Docs",
+  tools: "Tools",
+  recommendations: "Recommendations",
+};
+const themeGuide = '<a class="theme-guide" aria-label="Theme guide" target="_blank" rel="noopener" href="/docs/create-a-standard-notes-theme/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></svg><span>Theme guide</span></a>';
+
 function page(path, title, content, metadata) {
   // Pages serves the error document at the missing URL, at any depth.
   const missing = path === "404.html";
@@ -56,11 +63,20 @@ function page(path, title, content, metadata) {
     : path
       ? "../".repeat(path.split("/").length)
       : "./";
-  // The theme builder supplies its own toolbar, header and main landmark.
-  const template = path === builderPath
-    ? layout.replace(/<header>[\s\S]*?<\/header>\s*<main>{{main}}<\/main>/, "{{main}}")
-    : layout;
-  const html = template
+  const section = path.split("/")[0];
+  const nested = path.includes("/") && Object.hasOwn(sections, section);
+  const navigation = (omit) => Object.entries(sections).map(([key, name]) => {
+    if (key === omit) return "";
+    const current = path === key ? ' aria-current="page"' : "";
+    return `<a href="/${key}/"${current}>${name}</a>`;
+  }).join("") + '<a href="https://kieran.colfer.net/" target="_blank" rel="noopener">Main site ↗</a>';
+  const html = layout
+    .replace("{{section}}", nested
+      ? `<span class="site-section"><span aria-hidden="true">/</span><a href="/${section}/">${sections[section]}</a></span>`
+      : "")
+    .replace("{{desktopLinks}}", navigation(nested ? section : null))
+    .replace("{{mobileLinks}}", navigation())
+    .replace("{{shortcut}}", path === builderPath ? themeGuide : "")
     .replace(
       "{{title}}",
       title ? escape(title) + " · docs.colfer.net" : "docs.colfer.net",
@@ -74,7 +90,7 @@ function page(path, title, content, metadata) {
     .replace(/(href|src)="\/([^"]*)"/g, (_, attr, url) => {
       links.add(url.split("#")[0]);
       // Keep the local link check above independent of the cache key.
-      if ((path === "" || path === "tools" || path === builderPath) && toolAssets.has(url)) {
+      if (toolAssets.has(url)) {
         url += "?v=" + toolAssets.get(url);
       }
       return attr + '="' + base + url + '"';

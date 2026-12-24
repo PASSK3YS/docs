@@ -12,14 +12,17 @@
     <link rel="stylesheet" href="/assets/site.css" />
   </head>
   <body>
-    <header>
-      <a class="brand" href="/"><strong>docs.colfer.net</strong></a>
-      <nav>
-        <a href="/recommendations/">Recommendations</a><a href="/docs/">Docs</a
-        ><a href="/tools/">Tools</a
-        ><a href="https://kieran.colfer.net/" target="_blank" rel="noopener"
-          >Main site ↗</a
-        ><button type="button" class="mode" aria-label="Switch theme">
+    <header class="site-header">
+      <nav aria-label="Site">
+        <a class="site-logo" href="/"><span aria-hidden="true"><i></i><i></i><i></i></span>docs.colfer.net</a>
+        {{section}}
+        <div class="site-links">{{desktopLinks}}</div>
+        {{shortcut}}
+        <button type="button" class="menu-toggle" popovertarget="site-menu" aria-label="Site menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div id="site-menu" popover>{{mobileLinks}}</div>
+        <button type="button" class="mode" aria-label="Switch theme">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
