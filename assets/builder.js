@@ -357,6 +357,13 @@ function initBuilder(app) {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(state.customCSS);
       for (const rule of sheet.cssRules) {
+        if (rule.selectorText === "#notes-scrollable .content-list-item.selected") {
+          // CSSOM normalises hex border colours to rgb() or rgba().
+          const colour = rule.style.borderInlineStartColor || rule.style.borderLeftColor;
+          if (/^(?:#[0-9a-f]{3,8}|rgba?\([\d.,% /]+\)|[a-z]+)$/i.test(colour))
+            preview.noteIndicator = colour;
+          continue;
+        }
         if (rule.selectorText !== ":root") continue;
         for (const [name, key] of Object.entries(map)) {
           const value = rule.style
@@ -683,6 +690,7 @@ function initBuilder(app) {
     const s = compare ? initial(state.preset) : previewState();
     for (const key of Object.keys(fields))
       app.style.setProperty("--" + key, s[key]);
+    app.style.setProperty("--note-indicator", s.noteIndicator ?? s.tone);
     app.style.setProperty("--editor-font", fonts[s.font]);
     app.style.setProperty("--on-tone", ink(s.tone));
     for (const key of Object.keys(units))

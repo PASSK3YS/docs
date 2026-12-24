@@ -38,7 +38,7 @@
 #snKC .search{margin:5px 10px 12px;background:var(--side);padding:7px 9px;border:1px solid var(--line);border-radius:6px}
 #snKC .app input::placeholder,#snKC .app textarea::placeholder{color:inherit;opacity:.65}
 #snKC .app .results button{display:block;width:100%;padding:12px 14px;border-radius:0;border-top:1px solid var(--line)}
-#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--tone)}
+#snKC .results button[aria-pressed=true]{box-shadow:inset 3px 0 var(--note-indicator,var(--tone))}
 #snKC .results span,#snKC .results b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #snKC .results span{opacity:.8;margin:3px 0;font-size:12px}
 #snKC .results small{font-size:11px;opacity:.8}
