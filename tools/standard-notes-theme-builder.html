@@ -102,7 +102,8 @@
           <li>Choose a public HTTPS folder you control, such as a <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener">GitHub Pages site</a>. Use a separate folder for each theme. For example, if the stylesheet will be at <code>https://example.org/dusk/theme.css</code>, enter <code>https://example.org/dusk/</code>.
             <label>Hosting folder URL<input id="host-url" type="url" placeholder="https://example.org/my-theme/" autocomplete="off" spellcheck="false"></label>
           </li>
-          <li>Download and unzip the hosting package. Publish <code>theme.css</code>, <code>ext.json</code> and <code>theme.zip</code> together in that folder. Leave the inner ZIP intact. Your host must allow cross-origin requests (CORS).
+          <li>Unzip the download once and open the extracted folder. <strong>Upload only the three files inside. Leave the folder itself on your computer.</strong>
+            <p>Put <code>theme.css</code>, <code>ext.json</code> and <code>theme.zip</code> directly in the hosting folder above. Keep <code>theme.zip</code> zipped. Your host must allow cross-origin requests (CORS).</p>
             <button id="package">Download hosting ZIP</button>
             <p id="package-status" role="status"></p>
           </li>

@@ -812,7 +812,7 @@ function initBuilder(app) {
       const bundle = createThemeBundle(css, name, id, url);
       download(hostingZipFilename(name), bundle, "application/zip");
       feedback.textContent =
-        "Package ready. Publish the three files before using your install link.";
+        "Package ready. Select the three files inside the extracted folder and upload them together. An extra folder will break the install link.";
     } catch {
       feedback.textContent =
         "Could not create the ZIP. Reload the builder over HTTPS and try again.";

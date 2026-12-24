@@ -41,13 +41,18 @@ For a GitHub username of `user`, the address would usually be `https://user.gith
 
 Back in the builder, open **Export** and paste your site address into **Hosting folder URL**. Use the full address starting with `https://`, including the final slash. The builder uses this address to tell Standard Notes where to find the files.
 
-Select **Download hosting ZIP**. Unzip the file you downloaded **once**. You should see three files.
+Select **Download hosting ZIP**. Unzip the download once and open the extracted folder.
+
+**Upload only the three files inside. Leave the folder itself on your computer.**
 
 - `theme.css` contains your colours and styles.
 - `ext.json` tells Standard Notes the name of your theme and where to download it.
 - `theme.zip` is the packaged theme. Leave this ZIP intact.
 
-In your GitHub repository, select **Add file → Upload files**. Drag in those three files together and commit the changes to the branch you chose in step 3. You should see all three alongside `README.md`. If you upload the folder itself, the links will point to the wrong place.
+1. Open your GitHub repository where you see `README.md` and select **Add file → Upload files**.
+2. Select all three files inside the extracted folder and drag them onto GitHub.
+3. **Check the filenames before committing.** If you see `Sea Glass/ext.json` instead of `ext.json`, cancel the upload and select the individual files again.
+4. Commit the changes to the branch you chose in step 3. Check that all three files appear alongside `README.md`.
 
 ## 5. Install it in Standard Notes
 
@@ -72,7 +77,7 @@ Keep the files online after you share the link. If you move the theme, enter the
 
 ## If something goes wrong
 
-**The install link gives me a 404.** Check the latest deployment in the repository’s **Actions** tab. If it succeeded, check that `ext.json` sits next to `README.md` and that the link includes the repository name when your Pages address does.
+**The install link gives me a 404.** If you have to open a folder to find `ext.json` in your repository, upload all three files again alongside `README.md`. The theme also looks for `theme.css` and `theme.zip` there, so changing the install link alone won’t fix it. Check the latest deployment in **Actions** and make sure the link includes the repository name when your Pages address does.
 
 **I see a GitHub page with a file list.** Check whether you copied the repository address by mistake. Go back to **Settings → Pages → Visit site** and use that address in the builder. If you used the wrong address when exporting, generate and upload the three files again.
 
