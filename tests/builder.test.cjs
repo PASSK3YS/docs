@@ -23,3 +23,13 @@ test("desktop loads the same stylesheet as web and mobile", () => {
   assert.equal(pkg.sn.main, "theme.css");
   assert.deepEqual(installed[pkg.sn.main], hosted["theme.css"]);
 });
+
+test("hosting ZIP preserves the theme name and handles unsafe filenames", () => {
+  const script = readFileSync(require.resolve("../assets/builder.js"), "utf8");
+  const filename = runInNewContext(script + "\nhostingZipFilename");
+  assert.equal(filename(" Sea Glass "), "Sea Glass.zip");
+  assert.equal(filename("夜空 🌙"), "夜空 🌙.zip");
+  assert.equal(filename("Day/Night"), "Day-Night.zip");
+  assert.equal(filename("CON"), "_CON.zip");
+  assert.equal(filename("  "), "My theme.zip");
+});

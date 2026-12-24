@@ -1,3 +1,14 @@
+function hostingZipFilename(name) {
+  // Preserve the display name while avoiding unsafe paths and reserved filenames.
+  const base = name
+    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, "-")
+    .trim()
+    .replace(/[. ]+$/, "");
+  if (!base || /^-+$/.test(base)) return "My theme.zip";
+  const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base);
+  return (reserved ? "_" : "") + base + ".zip";
+}
+
 function createThemeBundle(css, name, id, url) {
   const { zipSync, strToU8 } = fflate;
   const manifest = {
@@ -699,16 +710,16 @@ function initBuilder(app) {
     input.reportValidity();
     return false;
   }
-  function download(ext, data, type) {
+  function download(filename, data, type) {
     if (!valid()) return;
     const link = document.createElement("a");
-    link.download = slug() + ext;
+    link.download = filename;
     link.href = URL.createObjectURL(new Blob([data], { type }));
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
   el("save-project").onclick = () =>
-    download(".json", JSON.stringify(state, null, 2), "application/json");
+    download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");
   el("load-project").onclick = () => el("project-file").click();
   el("project-file").onchange = async (e) => {
     const file = e.target.files[0];
@@ -725,7 +736,7 @@ function initBuilder(app) {
     }
   };
   document.querySelector(".theme-export .download").onclick = () =>
-    download(".css", source.value, "text/css");
+    download(slug() + ".css", source.value, "text/css");
   async function copyField(field, feedback, success) {
     const value = field.value;
     try {
@@ -799,7 +810,7 @@ function initBuilder(app) {
         b.toString(16).padStart(2, "0"),
       ).join("");
       const bundle = createThemeBundle(css, name, id, url);
-      download("-hosting.zip", bundle, "application/zip");
+      download(hostingZipFilename(name), bundle, "application/zip");
       feedback.textContent =
         "Package ready. Publish the three files before using your install link.";
     } catch {
