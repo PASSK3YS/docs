@@ -10,7 +10,9 @@ You’ll need a GitHub account and access to Standard Notes on the web or deskto
 
 ## 1. Pick your colours
 
-Open the [Standard Notes Theme Builder](/tools/standard-notes-theme-builder/) and choose **Dusk** under **Starting palette**.
+Open the [Standard Notes Theme Builder](/tools/standard-notes-theme-builder/) and choose **Dusk** under **Starting palette** for this example.
+
+To design your own theme from scratch, choose **Blank (default)** under **Light**. It starts with the Standard Notes light colours. Switching palettes keeps your typography and custom CSS.
 
 1. In **Colours**, select **Accent** and enter `#83E6C3` in the colour code box. The **Info** badge below the preview should change from peach to mint.
 2. Set **Editor** to `#122323` and **Sidebar** to `#0C191A`. The slightly darker sidebar helps separate the note list from the editor.

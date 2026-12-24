@@ -87,6 +87,21 @@ function initBuilder(app) {
       line: "#56394e",
     },
     {
+      // Standard Notes light defaults, mapped to the builder's editable colours.
+      name: "Blank (default)",
+      bg: "#ffffff",
+      side: "#eeeff1",
+      fg: "#19191c",
+      body: "#454545",
+      tone: "#086dd6",
+      line: "#dfe1e4",
+      sel: "#fdfdfd",
+      muted: "#72767e",
+      success: "#007662",
+      warning: "#ebad00",
+      danger: "#cc2128",
+    },
+    {
       name: "Porcelain",
       bg: "#fafbff",
       side: "#ebeff8",
@@ -223,11 +238,11 @@ function initBuilder(app) {
     const dark = luminance(c.bg) < 0.18;
     return {
       ...c,
-      sel: mix(c.side, c.tone, 0.15),
-      muted: mix(c.bg, c.body, 0.78),
-      success: dark ? "#73dbab" : "#15754e",
-      warning: dark ? "#ffc071" : "#995304",
-      danger: dark ? "#ff8787" : "#b3263b",
+      sel: t.sel ?? mix(c.side, c.tone, 0.15),
+      muted: t.muted ?? mix(c.bg, c.body, 0.78),
+      success: t.success ?? (dark ? "#73dbab" : "#15754e"),
+      warning: t.warning ?? (dark ? "#ffc071" : "#995304"),
+      danger: t.danger ?? (dark ? "#ff8787" : "#b3263b"),
     };
   }
   const initial = (preset) => ({
