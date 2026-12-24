@@ -2,19 +2,29 @@
 {{preview-css}}
 </style>
 <link rel="stylesheet" href="/assets/builder.css">
+<header class="builder-header">
+  <nav aria-label="Site">
+    <a href="/" class="logo"><b aria-hidden="true"><i></i><i></i><i></i></b>docs.colfer.net</a>
+    <span class="crumb" aria-hidden="true">/</span><a class="crumb" href="/tools/">Tools</a>
+    <a class="guide" aria-label="Theme guide" target="_blank" rel="noopener" href="/docs/create-a-standard-notes-theme/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></svg><span>Theme guide</span></a>
+    <button id="mode" class="mode" aria-label="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></g></svg></button>
+  </nav>
+</header>
+<main>
 <div id="studio">
-  <div class="workbar">
-    <label class="base"><span>Starting palette</span><select id="preset" aria-label="Starting palette"></select></label>
+  <div class="workbar"><h1>Standard Notes <span>Theme Builder</span></h1>
     <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg></button>
     <button id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg></button>
-    <button id="export" class="primary">Export</button>
+    <button aria-label="Save project" id="quick-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3z M7 3v6h9V3 M7 21v-8h10v8"/></svg><span>Save project</span></button><button id="export" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button>
   </div>
+  <div class="palette-title" id="palette-title">Starting palette</div>
+  <div id="presets" role="group" aria-labelledby="palette-title"></div>
   <div class="workspace">
     <div class="stage">
       <div class="stage-bar">
         <h2>Live preview</h2>
         <button id="compare" aria-pressed="false">Show original</button>
-        <button id="compact" aria-pressed="false">Phone view</button>
+        <div class="views"><button title="Desktop preview" aria-label="Desktop preview" id="desktop" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3z M8 21h8m-4-4v4"/></svg></button><button title="Phone preview" aria-label="Phone preview" id="compact" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6z M11 18h2"/></svg></button></div>
         <button id="expand-preview" aria-expanded="false" aria-controls="snKC">Expand</button>
       </div>
       <div id="mini" aria-label="Choose a preview colour">
@@ -30,11 +40,11 @@
         </div>
       </div>
       <div id="snKC">{{preview-html}}</div>
-      <div id="samples" aria-label="Edit status colours">
+      <div class="below"><div id="samples" aria-label="Edit status colours">
         <button data-sample="tone">Info</button><button data-sample="success">Success</button>
         <button data-sample="warning">Warning</button><button data-sample="danger">Danger</button>
       </div>
-      <p id="compare-note" hidden>Original palette shown. Exports use your custom settings.</p>
+      <button id="report"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></b><span id="summary"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><p id="compare-note" hidden>Original palette shown. Exports use your custom settings.</p>
       <p class="mini-hint">Tap the preview to edit a colour.</p>
     </div>
     <div class="settings">
@@ -47,16 +57,18 @@
       </div>
       <div role="status" id="studio-message"></div>
       <section id="colours">
-        <div id="active-colour"></div>
+        <div class="edit">
+          <div id="active-colour"></div>
         <label class="shade">Lightness <output id="shade-value" for="shade"></output>
           <input type="range" id="shade" min="0" max="100"></label>
+        </div>
         <button id="pair-link" hidden></button>
         <div class="swatches" id="palette" role="group" aria-label="Colour to edit"></div>
         <div class="actions">
-          <button id="reset-palette">Reset colours</button>
-          <button id="generate">Build from accent</button>
+          <button id="reset-palette" aria-label="Reset colours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6 M3 10a9 9 0 1 1 2 8"/></svg>Reset</button>
+          <button id="generate" title="Create matching colours from the current accent and background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l-1-2L15 6l3 3L5 22z M11 10l3 3M6 2v6M3 5h6M19 14v6m-3-3h6M20 1v4m-2-2h4"/></svg>Build from accent</button>
         </div>
-        <p>Build from accent creates a matching palette using the accent and current light or dark background.</p>
+
       </section>
       <section id="type" hidden>
         <label>Editor font<select id="font"></select></label>
@@ -140,3 +152,4 @@
 initBuilder(app);
 })();
 </script>
+</main>

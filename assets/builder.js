@@ -60,6 +60,21 @@ function createThemeBundle(css, name, id, url, version, dockIcon) {
 function initBuilder(app) {
   const themes = [
     {
+      // Standard Notes light defaults, mapped to the builder's editable colours.
+      name: "Blank",
+      bg: "#ffffff",
+      side: "#eeeff1",
+      fg: "#19191c",
+      body: "#454545",
+      tone: "#086dd6",
+      line: "#dfe1e4",
+      sel: "#fdfdfd",
+      muted: "#72767e",
+      success: "#007662",
+      warning: "#ebad00",
+      danger: "#cc2128",
+    },
+    {
       name: "Dusk",
       bg: "#191d2c",
       side: "#111523",
@@ -85,21 +100,6 @@ function initBuilder(app) {
       body: "#ead4e4",
       tone: "#ff9bc7",
       line: "#56394e",
-    },
-    {
-      // Standard Notes light defaults, mapped to the builder's editable colours.
-      name: "Blank (default)",
-      bg: "#ffffff",
-      side: "#eeeff1",
-      fg: "#19191c",
-      body: "#454545",
-      tone: "#086dd6",
-      line: "#dfe1e4",
-      sel: "#fdfdfd",
-      muted: "#72767e",
-      success: "#007662",
-      warning: "#ebad00",
-      danger: "#cc2128",
     },
     {
       name: "Porcelain",
@@ -155,7 +155,7 @@ function initBuilder(app) {
   const defaults = { font: "System", size: 14, leading: 1.65, radius: 5 };
   const units = { size: "px", leading: "", radius: "px" };
   const controls = {};
-  let selected = "bg";
+  let selected = "tone";
   const panels = document.querySelectorAll("#studio [data-panel]");
   const stage = document.querySelector("#studio .stage");
   const settings = document.querySelector("#studio .settings");
@@ -170,10 +170,11 @@ function initBuilder(app) {
   };
   function revealSettings() {
     const mobile = el("expand-preview").getBoundingClientRect().width > 0;
-    const top = mobile ? stage.offsetHeight : 0;
+    if (!mobile) return;
+    const top = stage.offsetHeight;
     const rect = settings.getBoundingClientRect();
     if (rect.top < top || rect.top + 210 > window.innerHeight) {
-      if (mobile && window.innerHeight > 590)
+      if (window.innerHeight > 590)
         stage.parentElement.scrollIntoView({ block: "start" });
       else settings.scrollIntoView({ block: "start" });
     }
@@ -392,7 +393,7 @@ function initBuilder(app) {
       version: 1,
       themeVersion,
       name: data.name,
-      preset: data.preset,
+      preset: data.preset === "Blank (default)" ? "Blank" : data.preset,
       customCSS: data.customCSS ?? "",
       font: data.font,
     };
@@ -443,13 +444,22 @@ function initBuilder(app) {
   el("redo").onclick = () => travel(redo, undo);
   el("studio").addEventListener("focusout", () => (lastKey = null));
   el("studio").addEventListener("change", () => (lastKey = null));
-  for (const mode of ["Dark", "Light"]) {
-    const group = document.createElement("optgroup");
-    group.label = mode;
-    for (const t of themes)
-      if (luminance(t.bg) < 0.18 === (mode === "Dark"))
-        group.append(new Option(t.name, t.name));
-    el("preset").append(group);
+  const presets = el("presets");
+  for (const { name } of themes) {
+    const colours = palette(name);
+    const button = document.createElement("button");
+    button.dataset.preset = name;
+    const strip = document.createElement("span");
+    strip.className = "strip";
+    strip.setAttribute("aria-hidden", "true");
+    for (const key of ["side", "bg", "line", "tone", "fg"]) {
+      const sample = document.createElement("i");
+      sample.style.backgroundColor = colours[key];
+      strip.append(sample);
+    }
+    button.append(strip, name);
+    button.onclick = () => change({ preset: name, ...colours });
+    presets.append(button);
   }
   const custom = el("custom-css");
   custom.oninput = () => change({ customCSS: custom.value }, "customCSS");
@@ -464,8 +474,6 @@ function initBuilder(app) {
     custom.focus();
     custom.setSelectionRange(value.length, value.length);
   };
-  el("preset").onchange = (e) =>
-    change({ preset: e.target.value, ...palette(e.target.value) });
   el("theme-name").oninput = (e) => change({ name: e.target.value }, "name");
   const versionField = el("theme-version");
   const increaseVersion = el("increase-version");
@@ -645,6 +653,9 @@ function initBuilder(app) {
     }
     audits.forEach((update, i) => update(ratios[i], minimum, patch));
     const count = Object.keys(patch).length;
+    el("summary").textContent =
+      `${checks.length - low.length} of ${checks.length} contrast checks passed`;
+    el("report").classList.toggle("low", low.length > 0);
     const manual = low.some(([, fg]) => !patch[fg]);
     el("score").textContent = low.length
       ? low.length +
@@ -698,10 +709,17 @@ function initBuilder(app) {
     compare = !compare;
     showPreview();
   };
-  el("compact").onclick = () => {
-    const phone = el("snKC").classList.toggle("phone");
+  function setPhonePreview(phone) {
+    el("snKC").classList.toggle("phone", phone);
     el("compact").setAttribute("aria-pressed", String(phone));
-    el("compact").textContent = phone ? "Full width" : "Phone view";
+    el("desktop").setAttribute("aria-pressed", String(!phone));
+  }
+  el("compact").onclick = () => setPhonePreview(true);
+  el("desktop").onclick = () => setPhonePreview(false);
+  el("report").onclick = () => {
+    const tab = document.querySelector('[data-panel="access"]');
+    tab.click();
+    tab.focus();
   };
   function render() {
     for (const [key, { picker, hex, row, chip }] of Object.entries(controls)) {
@@ -728,7 +746,13 @@ function initBuilder(app) {
     versionField.setAttribute("aria-invalid", String(!versionOK));
     increaseVersion.disabled = !nextThemeVersion(state.themeVersion);
     el("version-feedback").textContent = versionOK ? "" : versionField.validationMessage;
-    el("preset").value = state.preset;
+    for (const button of presets.children) {
+      const active = button.dataset.preset === state.preset;
+      if (active && button.getAttribute("aria-pressed") !== "true") {
+        presets.scrollLeft = button.offsetLeft - (presets.clientWidth - button.offsetWidth) / 2;
+      }
+      button.setAttribute("aria-pressed", String(active));
+    }
     el("font").value = state.font;
     for (const key of Object.keys(units)) {
       el(key).value = state[key];
@@ -771,6 +795,10 @@ function initBuilder(app) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
+  el("quick-save").onclick = () => {
+    if (!versionField.validity.valid) el("export").click();
+    el("save-project").click();
+  };
   el("save-project").onclick = () => {
     if (!versionField.reportValidity()) return;
     download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");

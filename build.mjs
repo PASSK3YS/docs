@@ -14,8 +14,9 @@ import { changelog } from "./changelog.mjs";
 import { preview } from "./previews.mjs";
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r", "");
 const layout = read("layout.html");
+const builderPath = "tools/standard-notes-theme-builder";
 const toolAssets = new Map(
-  ["assets/site.css", "assets/tool-filters.js"].map((file) => [
+  ["assets/site.css", "assets/tool-filters.js", "assets/builder.css", "assets/builder.js"].map((file) => [
     file,
     createHash("sha256").update(read(file)).digest("hex").slice(0, 12),
   ]),
@@ -55,7 +56,11 @@ function page(path, title, content, metadata) {
     : path
       ? "../".repeat(path.split("/").length)
       : "./";
-  const html = layout
+  // The theme builder supplies its own toolbar, header and main landmark.
+  const template = path === builderPath
+    ? layout.replace(/<header>[\s\S]*?<\/header>\s*<main>{{main}}<\/main>/, "{{main}}")
+    : layout;
+  const html = template
     .replace(
       "{{title}}",
       title ? escape(title) + " · docs.colfer.net" : "docs.colfer.net",
@@ -69,7 +74,7 @@ function page(path, title, content, metadata) {
     .replace(/(href|src)="\/([^"]*)"/g, (_, attr, url) => {
       links.add(url.split("#")[0]);
       // Keep the local link check above independent of the cache key.
-      if ((path === "" || path === "tools") && toolAssets.has(url)) {
+      if ((path === "" || path === "tools" || path === builderPath) && toolAssets.has(url)) {
         url += "?v=" + toolAssets.get(url);
       }
       return attr + '="' + base + url + '"';
@@ -252,18 +257,16 @@ for (const [path, title] of Object.entries({
     path === "recommendations"
       ? back("/", "Overview")
       : back("/tools/", "Tools");
+  const content = read(path + ".html").replace(
+    /\{\{preview-(css|html|js)\}\}/g,
+    (_, ext) => read("notes/preview." + ext),
+  );
   page(
     path,
     title,
-    '<div class="block resource">' +
-      link +
-      "<h1>" +
-      title +
-      "</h1>" +
-      read(path + ".html").replace(/\{\{preview-(css|html|js)\}\}/g, (_, ext) =>
-        read("notes/preview." + ext),
-      ) +
-      "</div>",
+    path === builderPath
+      ? content
+      : `<div class="block resource">${link}<h1>${title}</h1>${content}</div>`,
   );
 }
 for (const url of links)

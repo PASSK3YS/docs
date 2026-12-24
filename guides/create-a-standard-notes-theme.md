@@ -12,11 +12,11 @@ You’ll need a GitHub account and access to Standard Notes on the web or deskto
 
 Open the [Standard Notes Theme Builder](/tools/standard-notes-theme-builder/) and choose **Dusk** under **Starting palette** for this example.
 
-To design your own theme from scratch, choose **Blank (default)** under **Light**. It starts with the Standard Notes light colours. Switching palettes keeps your typography and custom CSS.
+To design your own theme from scratch, choose **Blank** under **Starting palette**. It starts with the Standard Notes light colours. Switching palettes keeps your typography and custom CSS.
 
 1. In **Colours**, select **Accent** and enter `#83E6C3` in the colour code box. The **Info** badge below the preview should change from peach to mint.
 2. Set **Editor** to `#122323` and **Sidebar** to `#0C191A`. The slightly darker sidebar helps separate the note list from the editor.
-3. Select **Show original** to compare your changes with Dusk. Select **Show custom** to switch back. On a larger screen, try **Phone view**. On a small screen, tap **Expand** to see the full preview. Can you still tell which note is selected?
+3. Select **Show original** to compare your changes with Dusk. Select **Show custom** to switch back. On a larger screen, select the phone icon beside **Show original** to try the phone preview. On a small screen, tap **Expand** to see the full preview. Can you still tell which note is selected?
 
 Open **Contrast** and check the results. Pay particular attention to the smaller text, such as dates and note previews. If you see a button offering to improve the text colours, try it and check the preview again.
 
