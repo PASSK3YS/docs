@@ -39,8 +39,17 @@ test("custom CSS is isolated, interactive and preserved on export", {
     button { text-transform: uppercase; }
     /* </style><script>parent.document.body.remove()</script> */
   `;
-  await page.click('[data-panel="custom"]');
-  await field.fill(css);
+  assert.equal(await page.locator(".builder-version").innerText(), "v.2.0");
+  await page.click("#quick-import");
+  await page.fill("#import-code", "not css");
+  await page.click("#apply-css");
+  assert.ok(await page.locator("#import-error").innerText());
+  await page.fill("#import-code", css);
+  await page.click("#apply-css");
+  assert.equal(await field.inputValue(), css);
+  await page.click("#undo");
+  assert.equal(await field.inputValue(), "");
+  await page.click("#redo");
   await page.locator("#blocked-preview").waitFor();
   assert.equal(await style(selected, "borderLeftColor"), "rgb(255, 87, 51)");
   assert.equal(await style(".tag.selected", "letterSpacing"), "3px");
@@ -75,9 +84,16 @@ test("custom CSS is isolated, interactive and preserved on export", {
   assert.ok(strFromU8(files["theme.css"]).includes(css));
   assert.deepEqual(unzipSync(files["theme.zip"])["theme.css"], files["theme.css"]);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.click('[data-panel="custom"]');
+  await page.click("#quick-import");
+  const mobileCSS = ":root { --sn-stylekit-editor-background-color: #123456; } #note-title-editor { color: teal }";
+  await page.setInputFiles("#css-file", {
+    name: "mobile.css", mimeType: "text/css", buffer: Buffer.from(mobileCSS),
+  });
+  await page.getByText("mobile.css", {exact:true}).waitFor();
+  assert.equal(await page.inputValue("#import-code"), mobileCSS);
+  await page.click("#apply-css");
   await frame.locator("#note-title-editor").waitFor();
-  await field.fill("#note-title-editor { color: teal }");
+  assert.equal(await style(".editor", "backgroundColor"), "rgb(18, 52, 86)");
   assert.equal(await style("#note-title-editor", "color"), "rgb(0, 128, 128)");
   await field.fill(css);
   await page.click("#expand-preview");

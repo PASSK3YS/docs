@@ -118,6 +118,110 @@ function setupEditorPicker(app, demo) {
   });
 }
 
+// Parse in a detached sheet. Never attach imported styles to the builder UI.
+function hasThemeRules(css) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  function hasDeclarations(rules) {
+    return Array.from(rules).some(rule =>
+      rule.style?.length || (rule.cssRules && hasDeclarations(rule.cssRules))
+    );
+  }
+  return hasDeclarations(sheet.cssRules);
+}
+
+function setupThemeImport(el, maxLength, parseProject, apply) {
+  const dialog = el("theme-import");
+  const code = el("import-code");
+  const error = el("import-error");
+  const label = el("choose-css").querySelector("span");
+  const submit = el("apply-css");
+  let request = 0;
+  let fromFile = false;
+
+  function reading(busy) {
+    code.readOnly = busy;
+    submit.disabled = el("choose-project").disabled = el("choose-css").disabled = busy;
+  }
+  function open() {
+    request++;
+    reading(false);
+    code.value = "";
+    fromFile = false;
+    label.textContent = "Choose CSS file";
+    error.textContent = "";
+    dialog.showModal();
+  }
+  el("quick-import").onclick = el("load-project").onclick = open;
+  el("close-import").onclick = () => dialog.close();
+  el("choose-css").onclick = () => el("css-file").click();
+  el("choose-project").onclick = () => el("project-file").click();
+  code.oninput = () => {
+    error.textContent = "";
+    fromFile = false;
+    label.textContent = "Choose CSS file";
+  };
+
+  function validateLength(text) {
+    if (text.length > maxLength)
+      throw new Error("CSS must be " + maxLength.toLocaleString() + " characters or fewer.");
+  }
+  function finish(patch, isCSS) {
+    dialog.close();
+    apply(patch, isCSS);
+  }
+  async function read(input, isCSS) {
+    const file = input.files[0];
+    if (!file) return;
+    input.value = "";
+    const id = ++request;
+    // An unsuccessful replacement must not submit the previously chosen file.
+    if (isCSS && fromFile) {
+      fromFile = false;
+      code.value = "";
+      label.textContent = "Choose CSS file";
+    }
+    error.textContent = "";
+    reading(true);
+    try {
+      if (isCSS && !/\.css$/i.test(file.name)) throw new Error("Choose a .css file.");
+      if (file.size > (isCSS ? 4 * maxLength : 512 * 1024))
+        throw new Error(isCSS ? "This CSS file is too large." : "Choose a project under 512 KB.");
+      const text = await file.text();
+      if (!dialog.open || request !== id) return;
+      if (isCSS) {
+        validateLength(text);
+        code.value = text;
+        fromFile = true;
+        label.textContent = file.name;
+        code.scrollTop = 0;
+      } else {
+        finish(parseProject(text), false);
+      }
+    } catch (err) {
+      if (dialog.open && request === id)
+        error.textContent = isCSS ? err.message : "Choose a valid JSON project exported by this builder.";
+    } finally {
+      if (request === id) reading(false);
+    }
+  }
+  el("css-file").onchange = e => read(e.target, true);
+  el("project-file").onchange = e => read(e.target, false);
+  submit.onclick = () => {
+    const css = code.value;
+    try {
+      validateLength(css);
+      if (!css.trim() || !hasThemeRules(css))
+        throw new Error("Choose a CSS file or paste a complete rule, including the selector and braces.");
+    } catch (err) {
+      error.textContent = err.message;
+      code.focus();
+      return;
+    }
+    finish({ customCSS: css }, true);
+  };
+}
+
 function initBuilder(app) {
   const themes = [
     {
@@ -852,25 +956,16 @@ function initBuilder(app) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
-  el("quick-import").onclick = () => el("project-file").click();
+  setupThemeImport(el, custom.maxLength, parseProject, (patch, isCSS) => {
+    change(patch);
+    if (isCSS || patch.customCSS) panel("custom");
+    message.textContent = (isCSS ? "CSS imported." : "Project opened.") +
+      " Undo restores your previous theme.";
+    stage.scrollIntoView({ block: "nearest" });
+  });
   el("save-project").onclick = () => {
     if (!versionField.reportValidity()) return;
     download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");
-  };
-  el("load-project").onclick = () => el("project-file").click();
-  el("project-file").onchange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    e.target.value = "";
-    try {
-      if (file.size > 512 * 1024) throw Error();
-      change(parseProject(await file.text()));
-      message.textContent =
-        "Project opened. Undo restores your previous theme.";
-    } catch {
-      message.textContent =
-        "Could not open this project. Choose a JSON file exported by this builder.";
-    }
   };
   document.querySelector(".theme-export .download").onclick = () =>
     download(slug() + ".css", source.value, "text/css");
