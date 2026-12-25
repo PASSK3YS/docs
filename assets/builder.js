@@ -831,10 +831,10 @@ function initBuilder(app) {
     try {
       sessionStorage.setItem("sn-builder-v1", JSON.stringify(state));
       el("draft-info").textContent =
-        "Draft saved in this tab. Save a project file before closing it.";
+        "Draft saved in this tab. Export your project before closing it.";
     } catch {
       el("draft-info").textContent =
-        "Tab storage unavailable. Save a project file to keep your changes.";
+        "Tab storage unavailable. Export your project to keep your changes.";
     }
   }
   function valid() {
@@ -852,10 +852,7 @@ function initBuilder(app) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
-  el("quick-save").onclick = () => {
-    if (!versionField.validity.valid) el("export").click();
-    el("save-project").click();
-  };
+  el("quick-import").onclick = () => el("project-file").click();
   el("save-project").onclick = () => {
     if (!versionField.reportValidity()) return;
     download(slug() + ".json", JSON.stringify(state, null, 2), "application/json");
@@ -872,7 +869,7 @@ function initBuilder(app) {
         "Project opened. Undo restores your previous theme.";
     } catch {
       message.textContent =
-        "Could not open this project. Choose a JSON file saved by this builder.";
+        "Could not open this project. Choose a JSON file exported by this builder.";
     }
   };
   document.querySelector(".theme-export .download").onclick = () =>
