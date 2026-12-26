@@ -53,8 +53,6 @@ const sections = {
   tools: "Tools",
   recommendations: "Recommendations",
 };
-const themeGuide = '<a class="theme-guide" aria-label="Theme guide" target="_blank" rel="noopener" href="/docs/create-a-standard-notes-theme/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14"/></svg><span>Theme guide</span></a>';
-
 function page(path, title, content, metadata) {
   // Pages serves the error document at the missing URL, at any depth.
   const missing = path === "404.html";
@@ -76,7 +74,7 @@ function page(path, title, content, metadata) {
       : "")
     .replace("{{desktopLinks}}", navigation(nested ? section : null))
     .replace("{{mobileLinks}}", navigation())
-    .replace("{{shortcut}}", path === builderPath ? themeGuide : "")
+    .replace("{{shortcut}}", "")
     .replace(
       "{{title}}",
       title ? escape(title) + " · docs.colfer.net" : "docs.colfer.net",
@@ -101,6 +99,27 @@ function page(path, title, content, metadata) {
     html,
   );
 }
+// Keep old bookmarks working without loading the retired editor.
+const builderURL = "https://snthemes.colfer.net/builder/";
+mkdirSync(`dist/${builderPath}`, { recursive: true });
+writeFileSync(
+  `dist/${builderPath}/index.html`,
+  `<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme Builder has moved · SN Themes</title>
+  <link rel="canonical" href="${builderURL}">
+  <meta http-equiv="refresh" content="0;url=${builderURL}">
+</head>
+<body>
+  <p>The Standard Notes Theme Builder has moved. <a href="${builderURL}">Open the builder on SN Themes</a>.</p>
+</body>
+</html>
+`,
+);
+
 page("404.html", "Page not found", read("404.html"));
 const docs = read("docs.html"),
   tools = read("tools.html");
@@ -266,7 +285,6 @@ for (const [path, title] of Object.entries({
   "tools/metadata-remover": "Metadata Viewer & Remover",
   "tools/username-generator": "Username Generator",
   "tools/standard-notes-themes": "Standard Notes Themes",
-  "tools/standard-notes-theme-builder": "Standard Notes Theme Builder",
   "tools/snowflake": "Tor Snowflake Proxy",
 })) {
   const link =
@@ -280,9 +298,7 @@ for (const [path, title] of Object.entries({
   page(
     path,
     title,
-    path === builderPath
-      ? content
-      : `<div class="block resource">${link}<h1>${title}</h1>${content}</div>`,
+    `<div class="block resource">${link}<h1>${title}</h1>${content}</div>`,
   );
 }
 for (const url of links)

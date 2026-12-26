@@ -10,7 +10,7 @@ You’ll need a GitHub account and access to Standard Notes on the web or deskto
 
 ## 1. Pick your colours
 
-Open the [Standard Notes Theme Builder](/tools/standard-notes-theme-builder/) and choose **Dusk** under **Starting palette** for this example.
+Open the [Standard Notes Theme Builder](https://snthemes.colfer.net/builder/) and choose **Dusk** under **Starting palette** for this example.
 
 To design your own theme from scratch, choose **Blank** under **Starting palette**. It starts with the Standard Notes light colours. Switching palettes keeps your typography and custom CSS.
 
