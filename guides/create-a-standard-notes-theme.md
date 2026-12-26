@@ -1,16 +1,18 @@
 ---
 title: Create and share a custom Standard Notes theme
-description: Make a theme in the Standard Notes Theme Builder, host it on GitHub Pages and share a link others can use to install it.
+description: Create a Standard Notes theme with SN Themes, host it on GitHub Pages and submit it to Theme Spotlight.
 category: Standard Notes
 ---
 
 Let’s make a dark theme called **Sea Glass**. We’ll give it a mint accent, try it in Standard Notes and share it with a friend. You can follow along with your own colours. You won’t need to write any CSS.
 
-You’ll need a GitHub account and access to Standard Notes on the web or desktop. The theme files will be public, so keep personal details out of them.
+[SN Themes](https://snthemes.colfer.net/) is a community project. On **Theme Spotlight**, filter by **Light** or **Dark** and select **Preview** to see a theme with sample notes. The preview is read-only. To make your own theme, select **Builder**.
+
+You can design and export a theme without an account. You’ll need a GitHub account for the public hosting and submission steps, and Standard Notes on the web or desktop to try the install link. If you only want a Spotlight preview, follow steps 1 and 2, then skip to [Submit to Theme Spotlight](#7-submit-to-theme-spotlight).
 
 ## 1. Pick your colours
 
-Open the [Standard Notes Theme Builder](https://snthemes.colfer.net/builder/) and choose **Dusk** under **Starting palette** for this example.
+Open the [Theme Builder on SN Themes](https://snthemes.colfer.net/builder/) and choose **Dusk** under **Starting palette** for this example.
 
 To design your own theme from scratch, choose **Blank** under **Starting palette**. It starts with the Standard Notes light colours. Switching palettes keeps your typography and custom CSS.
 
@@ -24,7 +26,7 @@ If you already know CSS, you can add your own rules under **CSS**. The builder a
 
 ## 2. Save an editable copy
 
-Select **Export**, enter **Sea Glass** under **Theme name** and leave **Theme version** at `1.0.0` for your first release. Choose **Save project**. Keep that file on your computer. You can use **Open project** to pick up where you left off.
+Select **Export**, enter **Sea Glass** under **Theme name** and leave **Theme version** at `1.0.0` for your first release. Choose **Export project** and keep the downloaded file. To carry on later, choose **Import → Open project (.json)** and select that file.
 
 The project file and the install file both end in `.json`. The project file is for the builder. We’ll create the install file, `ext.json`, once we know where the theme will live.
 
@@ -77,13 +79,31 @@ For example, you could write “Sea Glass is a dark theme for Standard Notes wit
 
 Keep the files online after you share the link. If you move the theme, enter the new folder address in the builder, download a fresh hosting ZIP and publish all three files at the new address. Share the new install link too.
 
-## 7. Update a published theme
+## 7. Submit to Theme Spotlight
 
-Open your saved project and make your changes. In **Export**, check **Theme version** against the version in your published `ext.json`. Older projects start at `1.0.2` because they didn’t save a theme version.
+Sharing your install link is enough for friends to use your theme. If you’d also like people to find it on [Theme Spotlight](https://snthemes.colfer.net/), you can submit it for review.
+
+If you followed the hosting steps, you already have a public repository with `theme.css`. Add a licence file covering your CSS and copy the links to the repository, the CSS file and the licence.
+
+**For a preview-only listing**, [create a public repository](https://github.com/new). In the builder, choose **Publish theme → Export theme** to download `theme.css`. Upload it to the repository with your licence. You can leave the install link blank.
+
+1. In the builder, select **Publish theme**. Check the name and write a short description, such as “Sea Glass pairs a deep green background with mint accents.”
+2. Select **Submit to Spotlight**. GitHub opens in a new tab with the theme name and description filled in. You can also [open the form directly](https://github.com/PASSK3YS/standard-notes-theme-builder/issues/new?template=theme.yml) and type `Sea Glass` in **Add a title**.
+3. Enter the original creator’s display name and GitHub username. Choose **Dark** under **Appearance** for Sea Glass. Submit light and dark versions separately.
+4. Paste the three GitHub links into their matching fields. For **Install link**, use the public `ext.json` address you tested in step 5.
+5. Check that you have permission to share the theme and let SN Themes host its CSS. Tick the confirmation and submit the issue. It’s public, so leave out private details.
+
+A maintainer reviews the submission. Once it’s listed, open **Preview** on your theme’s card and copy the page address to share it. Visitors can try the sample notes before deciding whether to install the theme.
+
+## 8. Update a published theme
+
+Choose **Import → Open project (.json)** and make your changes. In **Export**, check **Theme version** against the version in your published `ext.json`. Older projects start at `1.0.2` because they didn’t save a theme version.
 
 Enter the published version and select **Increase version** once. For example, `1.0.2` becomes `1.0.3`. You can also type a higher version yourself. Downloading the ZIP again keeps the same version.
 
-Save the project again. Use the same **Hosting folder URL**, download the hosting ZIP and replace all three hosted files. Open the original install link to check that it shows the new version. Standard Notes desktop uses the version to check for updates.
+Choose **Export project** again. Use the same **Hosting folder URL**, download the hosting ZIP and replace all three hosted files. Open the original install link to check that it shows the new version. Standard Notes desktop uses the version to check for updates.
+
+Spotlight keeps its own copy of the CSS. If your theme is listed, reply to your submission with a link to the updated stylesheet so a maintainer can refresh the preview.
 
 ## If something goes wrong
 
